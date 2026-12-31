@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mana Chronicle: Three Shrines</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpolygon points='8,1 14,6 8,15 2,6' fill='%234ef2ff' stroke='%23ffe787' stroke-width='1.5'/%3E%3Cpolygon points='8,3 11,6 8,11 5,6' fill='%23ffffff' opacity='0.55'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="stage-frame">
+      <!-- Core 16:9 480x270 Pixel Canvas -->
+      <canvas id="game-canvas" width="480" height="270" aria-label="Mana Chronicle Game Canvas"></canvas>
+
+      <!-- ==================== IN-GAME HUD ==================== -->
+      <div id="hud-overlay" class="hud-layer hidden" aria-label="Game HUD">
+        <!-- Top-Left SNES Hero Status Window -->
+        <div id="hud-status" class="snes-panel hud-status-panel">
+          <div class="hud-status-top">
+            <div class="hud-portrait-frame">
+              <canvas id="hud-portrait" width="24" height="24"></canvas>
+              <span id="hud-level" class="hud-level-badge">LV 1</span>
+            </div>
+
+            <div class="hud-bars">
+              <div class="stat-row">
+                <span class="stat-label stat-hp-lbl">HP</span>
+                <div class="stat-track hp-track">
+                  <div id="hud-hp-fill" class="stat-fill hp-fill hp-high" style="width:100%"></div>
+                </div>
+                <span id="hud-hp-text" class="stat-val">100/100</span>
+              </div>
+
+              <div class="stat-row">
+                <span class="stat-label stat-mp-lbl">MP</span>
+                <div class="stat-track mp-track">
+                  <div id="hud-mp-fill" class="stat-fill mp-fill" style="width:100%"></div>
+                </div>
+                <span id="hud-mp-text" class="stat-val">40/40</span>
+              </div>
+
+              <div class="stat-row">
+                <span class="stat-label stat-chg-lbl">CHG</span>
+                <div class="stat-track charge-track">
+                  <div class="charge-mid-tick" aria-hidden="true"></div>
+                  <div id="hud-charge-fill" class="stat-fill charge-fill" style="width:0%"></div>
+                </div>
+                <span id="hud-charge-text" class="stat-val">0%</span>
+              </div>
+
+              <div class="xp-strip" title="Experience to Next Level">
+                <span class="xp-lbl">XP</span>
+                <div class="xp-track">
+                  <div id="hud-xp-fill" class="xp-fill" style="width:0%"></div>
+                </div>
+                <span id="hud-xp-text" class="xp-val">0/50</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-status-bottom">
+            <div class="hud-equip-group">
+              <button id="hud-weapon-badge" type="button" class="equip-pill" title="Active Weapon (Press Q for Ring Menu)">
+                <canvas id="hud-weapon-icon" width="16" height="16"></canvas>
+                <span id="hud-weapon-name">Sword</span>
+              </button>
+              <button id="hud-spell-badge" type="button" class="equip-pill" title="Active Spirit Magic (Press L/X to Cast)">
+                <canvas id="hud-spell-icon" width="16" height="16"></canvas>
+                <span id="hud-spell-name">Fireball</span>
+              </button>
+            </div>
+
+            <div class="hud-seals" title="Elemental Shrine Seals">
+              <span id="seal-earth" class="seal-gem seal-earth" title="Earth Shrine Seal">
+                <span class="seal-core"></span>
+              </span>
+              <span id="seal-water" class="seal-gem seal-water" title="Water Shrine Seal">
+                <span class="seal-core"></span>
+              </span>
+              <span id="seal-fire" class="seal-gem seal-fire" title="Fire Shrine Seal">
+                <span class="seal-core"></span>
+              </span>
+            </div>
+
+            <div class="hud-items-group">
+              <button id="hud-candy-btn" type="button" class="item-chip" title="Use Sweet Candy (+50% HP)">
+                <canvas id="hud-candy-icon" width="16" height="16"></canvas>
+                <span id="hud-candy-count">4</span>
+              </button>
+              <button id="hud-walnut-btn" type="button" class="item-chip" title="Use Faerie Walnut (+60% MP)">
+                <canvas id="hud-walnut-icon" width="16" height="16"></canvas>
+                <span id="hud-walnut-count">2</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Right Quick Utility Strip (sits cleanly left of canvas minimap) -->
+        <div id="hud-utility" class="hud-utility-strip">
+          <button id="btn-hud-skills" type="button" class="snes-mini-btn" title="Skill Tree [T]">
+            <span class="btn-glyph">✦</span>
+            <span>Skills</span>
+            <kbd>T</kbd>
+            <span id="hud-sp-badge" class="sp-badge hidden">1</span>
+          </button>
+          <button id="btn-hud-ring" type="button" class="snes-mini-btn" title="Ring Menu [Q]">
+            <span class="btn-glyph">◎</span>
+            <span>Ring</span>
+            <kbd>Q</kbd>
+          </button>
+          <button id="btn-hud-quests" type="button" class="snes-mini-btn" title="Quest Log">
+            <span class="btn-glyph">📜</span>
+            <span>Quests</span>
+            <span id="hud-quest-dot" class="quest-dot hidden"></span>
+          </button>
+          <button id="btn-hud-sound" type="button" class="snes-mini-btn" title="Toggle Audio [M]">
+            <span id="hud-sound-icon">♪</span>
+          </button>
+          <button id="btn-hud-touch" type="button" class="snes-mini-btn" title="Toggle Touch Controls">
+            <span>PAD</span>
+          </button>
+        </div>
+
+        <!-- Compact Quest Tracker / Boss Rush Pill (beneath canvas minimap) -->
+        <div id="hud-quest-tracker" class="snes-panel hud-quest-pill hidden" role="button" tabindex="0" title="Click to open Quest Log">
+          <div id="hud-quest-header" class="quest-pill-title">ACTIVE QUESTS</div>
+          <div id="hud-quest-list" class="quest-pill-list"></div>
+        </div>
+
+        <!-- Bottom-Center Boss HP Bar -->
+        <div id="boss-hud" class="snes-panel boss-hud-panel hidden">
+          <div class="boss-hud-header">
+            <div class="boss-title-group">
+              <span id="boss-name" class="boss-name">IRON BEETLE</span>
+              <span id="boss-title" class="boss-subtitle">Guardian of Earth</span>
+            </div>
+            <div class="boss-meta-right">
+              <span id="boss-status-tag" class="boss-status-tag hidden">ARMORED</span>
+              <div id="boss-phases" class="boss-phase-pips" aria-label="Boss Phases"></div>
+            </div>
+          </div>
+          <div class="boss-bar-track">
+            <div id="boss-hp-trail" class="boss-hp-trail" style="width:100%"></div>
+            <div id="boss-hp-fill" class="boss-hp-fill" style="width:100%"></div>
+            <span id="boss-hp-text" class="boss-hp-text">500 / 500</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TITLE SCREEN OVERLAY ==================== -->
+      <div id="title-overlay" class="screen-overlay title-screen">
+        <div class="title-atmosphere" aria-hidden="true">
+          <div class="title-glow-orb orb-1"></div>
+          <div class="title-glow-orb orb-2"></div>
+          <div class="title-glow-orb orb-3"></div>
+        </div>
+
+        <div class="title-content">
+          <!-- Ornate Secret of Mana Inspired Emblem -->
+          <div class="title-crest" aria-hidden="true">
+            <svg viewBox="0 0 180 46" class="crest-svg">
+              <defs>
+                <linearGradient id="goldCrest" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff4b8" />
+                  <stop offset="50%" stop-color="#f2be4b" />
+                  <stop offset="100%" stop-color="#a86819" />
+                </linearGradient>
+              </defs>
+              <path d="M12 24 H64 L74 14 L90 4 L106 14 L116 24 H168" fill="none" stroke="url(#goldCrest)" stroke-width="2" />
+              <path d="M26 30 H68 L90 41 L112 30 H154" fill="none" stroke="url(#goldCrest)" stroke-width="1.3" opacity="0.8" />
+              <circle cx="90" cy="22" r="7" fill="#4ef2ff" stroke="#fff4b8" stroke-width="2" />
+              <circle cx="67" cy="24" r="4.2" fill="#57d163" stroke="#fff4b8" stroke-width="1.4" />
+              <circle cx="113" cy="24" r="4.2" fill="#ff6e3a" stroke="#fff4b8" stroke-width="1.4" />
+            </svg>
+          </div>
+
+          <h1 class="game-logo">
+            <span class="logo-main">MANA CHRONICLE</span>
+            <span class="logo-sub">THREE SHRINES</span>
+          </h1>
+          <p class="title-tagline">A 16-Bit Action RPG of Elemental Spirits &amp; Ancient Sanctuaries</p>
+
+          <div class="snes-panel title-menu-box">
+            <div class="title-actions">
+              <button id="btn-new-game" type="button" class="snes-btn snes-btn-gold">
+                <span class="btn-cursor">▶</span> NEW ADVENTURE
+              </button>
+              <button id="btn-continue" type="button" class="snes-btn snes-btn-blue hidden">
+                <span class="btn-cursor">▶</span> CONTINUE
+              </button>
+              <button id="btn-boss-rush" type="button" class="snes-btn snes-btn-crimson" disabled>
+                <span class="btn-cursor">▶</span>
+                <span id="btn-boss-rush-label">BOSS RUSH</span>
+                <span id="boss-rush-lock-hint" class="lock-hint">🔒 Beat Mana Beast</span>
+              </button>
+            </div>
+
+            <div class="title-footer-row">
+              <button id="btn-title-audio" type="button" class="snes-mini-btn title-audio-btn">
+                ♪ SOUND: ON
+              </button>
+              <span class="title-edition">SNES 16-BIT EDITION</span>
+            </div>
+          </div>
+
+          <div class="snes-panel title-controls-legend">
+            <span><b>Move</b> WASD / Arrows</span>
+            <span><b>Attack / Hold Charge</b> J / Z / Space</span>
+            <span><b>Roll</b> K / Shift</span>
+            <span><b>Magic</b> L / X</span>
+            <span><b>Ring</b> Q</span>
+            <span><b>Skills</b> T</span>
+            <span><b>Interact</b> E / Enter</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SNES DIALOG BOX OVERLAY ==================== -->
+      <div id="dialog-overlay" class="dialog-layer hidden" role="dialog" aria-live="polite">
+        <div id="dialog-box" class="snes-panel dialog-window">
+          <div id="dialog-speaker" class="dialog-nameplate">VILLAGE ELDER</div>
+          <div class="dialog-body">
+            <div class="dialog-portrait-wrap">
+              <canvas id="dialog-portrait" width="32" height="32"></canvas>
+            </div>
+            <div class="dialog-text-col">
+              <p id="dialog-text" class="dialog-text"></p>
+              <div class="dialog-footer">
+                <span id="dialog-page" class="dialog-page">1 / 1</span>
+                <span id="dialog-advance" class="dialog-advance-hint">Space / Click / Tap <span class="blink-arrow">▼</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SKILL TREE MODAL ==================== -->
+      <div id="skilltree-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Skill Tree">
+        <div class="snes-panel modal-window skilltree-window">
+          <div class="modal-header">
+            <div class="modal-title-block">
+              <h2 class="modal-title">✦ MANA CONSTELLATION</h2>
+              <span class="modal-sub">Spend Skill Points to awaken ancient disciplines</span>
+            </div>
+            <div class="st-header-right">
+              <div class="st-sp-pill">
+                <span class="st-sp-label">AVAILABLE SP</span>
+                <span id="st-sp-count" class="st-sp-value">1</span>
+              </div>
+              <button id="btn-close-skilltree" type="button" class="snes-mini-btn close-btn">✕ Close [T]</button>
+            </div>
+          </div>
+
+          <div id="st-stats-strip" class="st-stats-strip">
+            <span>LV <b id="st-stat-lv">1</b></span>
+            <span>ATK <b id="st-stat-atk">12</b></span>
+            <span>MAX HP <b id="st-stat-hp">100</b></span>
+            <span>MAX MP <b id="st-stat-mp">40</b></span>
+            <span>CRIT <b id="st-stat-crit">8%</b></span>
+          </div>
+
+          <div class="st-branches-grid">
+            <div class="st-branch branch-blade" data-branch="blade">
+              <div class="st-branch-header">
+                <span class="branch-sigil">⚔</span>
+                <span>BLADE</span>
+              </div>
+              <div class="st-branch-canvas">
+                <svg id="st-svg-blade" class="st-lines-svg" viewBox="0 0 100 320" preserveAspectRatio="none"></svg>
+                <div id="st-nodes-blade" class="st-nodes-col"></div>
+              </div>
+            </div>
+
+            <div class="st-branch branch-vitality" data-branch="vitality">
+              <div class="st-branch-header">
+                <span class="branch-sigil">♥</span>
+                <span>VITALITY</span>
+              </div>
+              <div class="st-branch-canvas">
+                <svg id="st-svg-vitality" class="st-lines-svg" viewBox="0 0 100 320" preserveAspectRatio="none"></svg>
+                <div id="st-nodes-vitality" class="st-nodes-col"></div>
+              </div>
+            </div>
+
+            <div class="st-branch branch-arcane" data-branch="arcane">
+              <div class="st-branch-header">
+                <span class="branch-sigil">✧</span>
+                <span>ARCANE</span>
+              </div>
+              <div class="st-branch-canvas">
+                <svg id="st-svg-arcane" class="st-lines-svg" viewBox="0 0 100 320" preserveAspectRatio="none"></svg>
+                <div id="st-nodes-arcane" class="st-nodes-col"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== QUEST LOG MODAL ==================== -->
+      <div id="questlog-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Quest Log">
+        <div class="snes-panel modal-window questlog-window">
+          <div class="modal-header">
+            <div class="modal-title-block">
+              <h2 class="modal-title">📜 CHRONICLE &amp; QUESTS</h2>
+              <span class="modal-sub">Village requests, Elemental Seals &amp; Guardians</span>
+            </div>
+            <button id="btn-close-questlog" type="button" class="snes-mini-btn close-btn">✕ Close</button>
+          </div>
+
+          <div id="questlog-cards" class="questlog-cards"></div>
+
+          <div class="questlog-footer-grid">
+            <div class="chronicle-box">
+              <div class="chronicle-label">ELEMENTAL SEALS</div>
+              <div id="ql-seals-row" class="ql-seals-row"></div>
+            </div>
+            <div class="chronicle-box">
+              <div class="chronicle-label">GUARDIANS DEFEATED (<span id="ql-boss-count">0/6</span>)</div>
+              <div id="ql-bosses-row" class="ql-bosses-row"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VICTORY OVERLAY ==================== -->
+      <div id="victory-overlay" class="screen-overlay victory-screen hidden" role="dialog" aria-modal="true">
+        <div class="snes-panel ending-card victory-card">
+          <div class="ending-crest">✦ ✦ ✦</div>
+          <h2 id="victory-heading" class="ending-title victory-title">MANA RESTORED!</h2>
+          <p id="victory-subtitle" class="ending-desc">
+            The Astral Mana Beast is calmed, and the Three Shrines shine once more across Emerald Valley.
+          </p>
+
+          <div class="ending-stats-grid">
+            <div class="ending-stat">
+              <span class="ending-stat-lbl">CLEAR TIME</span>
+              <span id="victory-time" class="ending-stat-val">00:00</span>
+            </div>
+            <div class="ending-stat">
+              <span class="ending-stat-lbl">GUARDIANS</span>
+              <span id="victory-bosses" class="ending-stat-val">6 / 6</span>
+            </div>
+            <div class="ending-stat">
+              <span class="ending-stat-lbl">HERO LEVEL</span>
+              <span id="victory-level" class="ending-stat-val">LV 1</span>
+            </div>
+          </div>
+
+          <div id="victory-unlock-banner" class="unlock-banner">
+            ★ BOSS RUSH MODE UNLOCKED! Face all 6 Guardians in succession!
+          </div>
+
+          <div class="ending-actions">
+            <button id="btn-victory-overworld" type="button" class="snes-btn snes-btn-gold">
+              <span class="btn-cursor">▶</span> RETURN TO OVERWORLD
+            </button>
+            <button id="btn-victory-bossrush" type="button" class="snes-btn snes-btn-crimson">
+              <span class="btn-cursor">▶</span> BOSS RUSH
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== GAME OVER OVERLAY ==================== -->
+      <div id="gameover-overlay" class="screen-overlay gameover-screen hidden" role="dialog" aria-modal="true">
+        <div class="snes-panel ending-card gameover-card">
+          <div class="ending-crest gameover-crest">✧</div>
+          <h2 class="ending-title gameover-title">FALLEN IN BATTLE</h2>
+          <p class="ending-desc">
+            Your spirit drifts back toward the luminous waters of the Emerald Valley Mana Spring...
+          </p>
+          <div class="ending-actions">
+            <button id="btn-revive" type="button" class="snes-btn snes-btn-gold">
+              <span class="btn-cursor">▶</span> REVIVE AT MANA SPRING
+            </button>
+            <button id="btn-gameover-title" type="button" class="snes-btn snes-btn-blue">
+              <span class="btn-cursor">▶</span> TITLE SCREEN
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MOBILE TOUCH CONTROLS OVERLAY ==================== -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Touch Controls">
+      <!-- Left Virtual Analog Joystick -->
+      <div id="touch-joystick-zone" class="touch-joystick-zone">
+        <div id="touch-joystick-base" class="joystick-base">
+          <div class="joystick-cross" aria-hidden="true"></div>
+          <div id="touch-joystick-thumb" class="joystick-thumb"></div>
+        </div>
+      </div>
+
+      <!-- Right SNES Action Cluster -->
+      <div class="touch-actions-zone">
+        <div class="touch-aux-row">
+          <button id="touch-btn-ring" type="button" class="touch-pill-btn touch-ring" data-action="ring">RING</button>
+          <button id="touch-btn-heal" type="button" class="touch-pill-btn touch-heal" data-action="heal">HEAL</button>
+        </div>
+
+        <div class="touch-diamond">
+          <button id="touch-btn-magic" type="button" class="touch-round-btn touch-magic" data-action="magic">
+            <span>MAGIC</span>
+          </button>
+          <button id="touch-btn-talk" type="button" class="touch-round-btn touch-talk" data-action="interact">
+            <span>TALK</span>
+          </button>
+          <button id="touch-btn-roll" type="button" class="touch-round-btn touch-roll" data-action="roll">
+            <span>ROLL</span>
+          </button>
+          <button id="touch-btn-atk" type="button" class="touch-round-btn touch-atk" data-action="attack">
+            <span>ATK</span>
+            <small>HOLD</small>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
