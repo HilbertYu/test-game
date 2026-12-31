@@ -165,6 +165,9 @@ export class GameUI {
     this.game = game;
     this._cache = {};
     this._iconsDrawn = false;
+    this._spritesWereReady = false;
+    this._portraitRefreshElapsed = 0;
+    this._portraitRefreshAccum = 0;
     this._lastWeaponIcon = null;
     this._lastSpellIcon = null;
     this._lastDialogPortrait = null;
@@ -173,6 +176,7 @@ export class GameUI {
     this._ringScale = 0;
     this._ringHitTargets = [];
     this._ringCatHitTargets = [];
+    this._ringClosedAt = 0;
     this._lastMode = null;
 
     // Dialog typewriter accumulator
@@ -353,7 +357,8 @@ export class GameUI {
     const { dom, game } = this;
 
     // Title Screen Buttons
-    dom.btnNewGame?.addEventListener('click', () => {
+    dom.btnNewGame?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       game.audio?.unlock?.();
       game.audio?.playSfx?.('puzzleChime');
       this._hideAllScreenOverlays();
@@ -364,7 +369,8 @@ export class GameUI {
       }
     });
 
-    dom.btnContinue?.addEventListener('click', () => {
+    dom.btnContinue?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       game.audio?.unlock?.();
       game.audio?.playSfx?.('puzzleChime');
       this._hideAllScreenOverlays();
@@ -378,7 +384,8 @@ export class GameUI {
       }
     });
 
-    dom.btnBossRush?.addEventListener('click', () => {
+    dom.btnBossRush?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       if (dom.btnBossRush.disabled) return;
       game.audio?.unlock?.();
       game.audio?.playSfx?.('bossRoar');
@@ -388,7 +395,8 @@ export class GameUI {
       }
     });
 
-    const handleAudioToggle = () => {
+    const handleAudioToggle = (e) => {
+      e?.currentTarget?.blur?.();
       game.audio?.unlock?.();
       game.audio?.toggleMute?.();
       this._syncAudioButtons();
@@ -396,57 +404,69 @@ export class GameUI {
     dom.btnTitleAudio?.addEventListener('click', handleAudioToggle);
     dom.btnHudSound?.addEventListener('click', handleAudioToggle);
 
-    // HUD Action Buttons
-    dom.btnHudSkills?.addEventListener('click', () => {
+    // HUD Action Buttons (blur after click so Space/Enter never re-triggers focused buttons)
+    dom.btnHudSkills?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       game.audio?.unlock?.();
       this.toggleSkillTree();
     });
 
-    dom.btnHudRing?.addEventListener('click', () => {
+    const recentlyClosedRing = () =>
+      typeof performance !== 'undefined' && performance.now() - this._ringClosedAt < 140;
+
+    dom.btnHudRing?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       game.audio?.unlock?.();
       if (game.mode === 'ring') this.closeRingMenu();
-      else if (game.mode === 'playing') this.openRingMenu();
+      else if (game.mode === 'playing' && !recentlyClosedRing()) this.openRingMenu();
     });
 
-    dom.hudWeaponBadge?.addEventListener('click', () => {
-      if (game.mode === 'playing') {
+    dom.hudWeaponBadge?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
+      if (game.mode === 'playing' && !recentlyClosedRing()) {
         if (game.ringMenu) game.ringMenu.category = 0;
         this.openRingMenu();
       }
     });
 
-    dom.hudSpellBadge?.addEventListener('click', () => {
-      if (game.mode === 'playing') {
+    dom.hudSpellBadge?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
+      if (game.mode === 'playing' && !recentlyClosedRing()) {
         if (game.ringMenu) game.ringMenu.category = 1;
         this.openRingMenu();
       }
     });
 
-    dom.hudCandyBtn?.addEventListener('click', () => {
+    dom.hudCandyBtn?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       if (game.mode === 'playing') {
         game.audio?.unlock?.();
         useItem(game, 'candy');
       }
     });
 
-    dom.hudWalnutBtn?.addEventListener('click', () => {
+    dom.hudWalnutBtn?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       if (game.mode === 'playing') {
         game.audio?.unlock?.();
         useItem(game, 'walnut');
       }
     });
 
-    dom.btnHudQuests?.addEventListener('click', () => {
+    dom.btnHudQuests?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       game.audio?.unlock?.();
       this.toggleQuestLog();
     });
 
-    dom.hudQuestTracker?.addEventListener('click', () => {
+    dom.hudQuestTracker?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       game.audio?.unlock?.();
       this.toggleQuestLog();
     });
 
-    dom.btnHudTouch?.addEventListener('click', () => {
+    dom.btnHudTouch?.addEventListener('click', (e) => {
+      e.currentTarget?.blur?.();
       this.touchEnabled = !this.touchEnabled;
       this._syncTouchToggleUI();
     });
@@ -1153,6 +1173,46 @@ export class GameUI {
 
   // ==================== SECRET OF MANA RING MENU ====================
 
+  _blurFocusedElement() {
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
+  _getDefaultRingIndex(catIdx) {
+    const cat = RING_CATEGORIES[catIdx] || RING_CATEGORIES[0];
+    const player = this.game.player;
+    if (!cat || !cat.items?.length) return 0;
+
+    if (catIdx === 0 && player?.weapon) {
+      const idx = cat.items.findIndex((it) => it.id === player.weapon);
+      if (idx >= 0) return idx;
+    } else if (catIdx === 1 && player?.spell) {
+      const idx = cat.items.findIndex((it) => it.id === player.spell);
+      if (idx >= 0) return idx;
+    } else if (catIdx === 2 && player?.items) {
+      const idx = cat.items.findIndex((it) => (player.items[it.id] || 0) > 0);
+      if (idx >= 0) return idx;
+    }
+    return 0;
+  }
+
+  _switchRingCategory(newCatIdx, swirlDir = -1) {
+    const { game } = this;
+    const rm = game.ringMenu;
+    if (!rm) return;
+
+    const total = RING_CATEGORIES.length;
+    rm.category = ((newCatIdx % total) + total) % total;
+    const nextCat = RING_CATEGORIES[rm.category] || RING_CATEGORIES[0];
+    rm.index = this._getDefaultRingIndex(rm.category);
+
+    const step = (Math.PI * 2) / Math.max(1, nextCat.items.length);
+    rm.targetAngle = -rm.index * step;
+    rm.angle = rm.targetAngle + swirlDir * 0.48;
+    game.audio?.playSfx?.('ringOpen');
+  }
+
   openRingMenu() {
     const { game } = this;
     if (game.mode !== 'playing' && game.mode !== 'ring') return;
@@ -1160,23 +1220,19 @@ export class GameUI {
       game.ringMenu = { open: false, category: 0, index: 0, angle: 0, targetAngle: 0 };
     }
     this.closeQuestLog();
+    this._blurFocusedElement();
+
     const rm = game.ringMenu;
+    rm.category = clamp(rm.category || 0, 0, RING_CATEGORIES.length - 1);
     rm.open = true;
     game.mode = 'ring';
+    this._lastMode = 'ring';
 
-    // Sync initial selection with equipped weapon/spell
+    // Always highlight currently equipped weapon (cat 0) or spell (cat 1)
     const cat = RING_CATEGORIES[rm.category] || RING_CATEGORIES[0];
-    if (rm.category === 0 && game.player?.weapon) {
-      const idx = cat.items.findIndex((i) => i.id === game.player.weapon);
-      if (idx >= 0) rm.index = idx;
-    } else if (rm.category === 1 && game.player?.spell) {
-      const idx = cat.items.findIndex((i) => i.id === game.player.spell);
-      if (idx >= 0) rm.index = idx;
-    } else {
-      rm.index = clamp(rm.index || 0, 0, cat.items.length - 1);
-    }
+    rm.index = this._getDefaultRingIndex(rm.category);
 
-    const step = (Math.PI * 2) / cat.items.length;
+    const step = (Math.PI * 2) / Math.max(1, cat.items.length);
     rm.targetAngle = -rm.index * step;
     rm.angle = rm.targetAngle - 0.65; // Crisp swirl-in animation
     this._ringScale = 0.08;
@@ -1184,13 +1240,20 @@ export class GameUI {
     this._syncTouchVisibility();
   }
 
-  closeRingMenu() {
+  closeRingMenu(silent = false) {
     const { game } = this;
     if (game.ringMenu) game.ringMenu.open = false;
     if (game.mode === 'ring') {
       game.mode = 'playing';
-      game.audio?.playSfx?.('ringMove');
+      this._lastMode = 'playing';
+      if (typeof performance !== 'undefined') {
+        this._ringClosedAt = performance.now();
+      }
+      if (!silent) {
+        game.audio?.playSfx?.('ringMove');
+      }
     }
+    this._blurFocusedElement();
     this._syncTouchVisibility();
   }
 
@@ -1209,21 +1272,24 @@ export class GameUI {
     const rm = game.ringMenu;
     if (!player || !rm) return;
 
-    const cat = RING_CATEGORIES[rm.category] || RING_CATEGORIES[0];
-    const item = cat.items[rm.index % cat.items.length];
+    const catIdx = clamp(rm.category || 0, 0, RING_CATEGORIES.length - 1);
+    const cat = RING_CATEGORIES[catIdx] || RING_CATEGORIES[0];
+    const len = cat.items.length;
+    const idx = ((rm.index % len) + len) % len;
+    const item = cat.items[idx];
     if (!item) return;
 
-    if (rm.category === 0) {
+    if (catIdx === 0) {
       if (!this._isRingItemUnlocked(0, item)) {
         game.audio?.playSfx?.('armorClank');
         game.addToast?.(item.lockedHint || 'Weapon locked!', '#ff9b85');
         return;
       }
       player.weapon = item.id;
+      this.closeRingMenu(true);
       game.audio?.playSfx?.('puzzleChime');
       game.addToast?.(`Equipped ${item.name}`, '#ffe787');
-      this.closeRingMenu();
-    } else if (rm.category === 1) {
+    } else if (catIdx === 1) {
       if (!this._isRingItemUnlocked(1, item)) {
         game.audio?.playSfx?.('armorClank');
         game.addToast?.(item.lockedHint || 'Spirit not yet awakened!', '#8be0ff');
@@ -1231,21 +1297,21 @@ export class GameUI {
       }
       const alreadyActive = player.spell === item.id;
       player.spell = item.id;
-      this.closeRingMenu();
+      this.closeRingMenu(true);
       if (alreadyActive && (player.mp || 0) >= (item.mpCost || 0)) {
         castActiveSpell(game);
       } else {
         game.audio?.playSfx?.('puzzleChime');
         game.addToast?.(`Spirit Magic: ${item.name}`, '#7ce2ff');
       }
-    } else if (rm.category === 2) {
+    } else if (catIdx === 2) {
       const count = player.items?.[item.id] || 0;
       if (count <= 0) {
         game.audio?.playSfx?.('armorClank');
         game.addToast?.(`Out of ${item.name}!`, '#ff9b85');
         return;
       }
-      this.closeRingMenu();
+      this.closeRingMenu(true);
       useItem(game, item.id);
     }
   }
@@ -1270,33 +1336,9 @@ export class GameUI {
       rm.targetAngle -= step;
       game.audio?.playSfx?.('ringMove');
     } else if (action === 'up' || action === 'prevcat') {
-      rm.category = (rm.category + RING_CATEGORIES.length - 1) % RING_CATEGORIES.length;
-      const nextCat = RING_CATEGORIES[rm.category];
-      rm.index = 0;
-      rm.targetAngle = 0;
-      rm.angle = -0.45;
-      game.audio?.playSfx?.('ringOpen');
-      if (nextCat && rm.category === 0 && game.player?.weapon) {
-        const i = nextCat.items.findIndex((it) => it.id === game.player.weapon);
-        if (i >= 0) {
-          rm.index = i;
-          rm.targetAngle = -i * ((Math.PI * 2) / nextCat.items.length);
-        }
-      }
+      this._switchRingCategory(rm.category - 1, -1);
     } else if (action === 'down' || action === 'nextcat') {
-      rm.category = (rm.category + 1) % RING_CATEGORIES.length;
-      const nextCat = RING_CATEGORIES[rm.category];
-      rm.index = 0;
-      rm.targetAngle = 0;
-      rm.angle = 0.45;
-      game.audio?.playSfx?.('ringOpen');
-      if (nextCat && rm.category === 1 && game.player?.spell) {
-        const i = nextCat.items.findIndex((it) => it.id === game.player.spell);
-        if (i >= 0) {
-          rm.index = i;
-          rm.targetAngle = -i * ((Math.PI * 2) / nextCat.items.length);
-        }
-      }
+      this._switchRingCategory(rm.category + 1, 1);
     } else if (
       action === 'confirm' ||
       action === 'select' ||
@@ -1313,15 +1355,11 @@ export class GameUI {
     const rm = this.game.ringMenu;
     if (!rm) return false;
 
-    // Check category pill clicks
+    // Check category pill clicks (auto-highlights equipped weapon/spell!)
     for (const pill of this._ringCatHitTargets) {
       if (cx >= pill.x && cx <= pill.x + pill.w && cy >= pill.y && cy <= pill.y + pill.h) {
         if (rm.category !== pill.catIdx) {
-          rm.category = pill.catIdx;
-          rm.index = 0;
-          rm.targetAngle = 0;
-          rm.angle = -0.35;
-          this.game.audio?.playSfx?.('ringOpen');
+          this._switchRingCategory(pill.catIdx, -1);
         }
         return true;
       }
@@ -1403,7 +1441,7 @@ export class GameUI {
 
     if (!showHud || !game.player) return;
 
-    this._drawStaticHudIcons();
+    this._drawStaticHudIcons(safeDt);
     this._syncPlayerHud();
     this._syncQuestTracker();
     this._syncBossHud(safeDt);
@@ -1449,12 +1487,53 @@ export class GameUI {
     this.game.sprites.drawIcon(ctx, iconId, canvasEl.width / 2, canvasEl.height / 2, size);
   }
 
-  _drawStaticHudIcons() {
-    if (this._iconsDrawn || !this.game.sprites?.drawIcon) return;
-    this._iconsDrawn = true;
-    this._drawIconToCanvas(this.dom.hudPortrait, 'hero_portrait', 22);
-    this._drawIconToCanvas(this.dom.hudCandyIcon, 'candy', 14);
-    this._drawIconToCanvas(this.dom.hudWalnutIcon, 'walnut', 14);
+  _refreshAllPortraitsAndIcons() {
+    const { dom, game } = this;
+    if (!game.sprites?.drawIcon) return;
+    this._drawIconToCanvas(dom.hudPortrait, 'hero_portrait', 28);
+    this._drawIconToCanvas(dom.hudCandyIcon, 'candy', 14);
+    this._drawIconToCanvas(dom.hudWalnutIcon, 'walnut', 14);
+    if (game.player?.weapon) {
+      this._drawIconToCanvas(dom.hudWeaponIcon, game.player.weapon, 14);
+    }
+    if (game.player?.spell) {
+      this._drawIconToCanvas(dom.hudSpellIcon, game.player.spell, 14);
+    }
+    if (this._lastDialogPortrait && (game.dialog?.active || game.mode === 'dialog')) {
+      this._drawIconToCanvas(dom.dialogPortrait, this._lastDialogPortrait, 28);
+    }
+  }
+
+  _drawStaticHudIcons(dt = 0) {
+    const sprites = this.game.sprites;
+    if (!sprites?.drawIcon) return;
+
+    const readyNow = Boolean(sprites.isReady?.());
+
+    // First draw immediately on HUD entry
+    if (!this._iconsDrawn) {
+      this._iconsDrawn = true;
+      if (readyNow) this._spritesWereReady = true;
+      this._refreshAllPortraitsAndIcons();
+      return;
+    }
+
+    // Immediately upgrade portraits & icons the moment async PNG sprites finish loading
+    if (readyNow && !this._spritesWereReady) {
+      this._spritesWereReady = true;
+      this._refreshAllPortraitsAndIcons();
+      return;
+    }
+
+    // Progressive refresh during the first 2.5s until sprites report ready so hero.png / npc_*.png pop in crisp ASAP
+    if (!this._spritesWereReady && this._portraitRefreshElapsed < 2.5) {
+      this._portraitRefreshElapsed += dt;
+      this._portraitRefreshAccum += dt;
+      if (this._portraitRefreshAccum >= 0.22 || this._portraitRefreshElapsed >= 2.5) {
+        this._portraitRefreshAccum = 0;
+        this._refreshAllPortraitsAndIcons();
+      }
+    }
   }
 
   _syncPlayerHud() {
@@ -2049,11 +2128,11 @@ export class GameUI {
     const cat = RING_CATEGORIES[catIdx];
     const items = cat.items;
     const len = items.length;
-    const selIdx = clamp(rm.index || 0, 0, len - 1);
+    const selIdx = ((rm.index || 0) % len + len) % len;
     const selectedItem = items[selIdx];
 
     // Subtle dark mystical focus veil
-    ctx.fillStyle = 'rgba(5, 11, 28, 0.48)';
+    ctx.fillStyle = 'rgba(5, 11, 28, 0.5)';
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
     // Center around player screen position, safely clamped inside canvas
@@ -2061,39 +2140,135 @@ export class GameUI {
     const camY = game.camera?.y || 0;
     const rawX = player.x - camX;
     const rawY = player.y - camY - 4;
-    const cx = clamp(rawX, 92, CANVAS_W - 92);
-    const cy = clamp(rawY, 68, CANVAS_H - 76);
+    const cx = clamp(rawX, 94, CANVAS_W - 94);
+    const cy = clamp(rawY, 72, CANVAS_H - 76);
 
     const scale = clamp(this._ringScale || 1, 0.1, 1);
-    const radius = 40 * scale;
-    const t = game.time || 0;
+    const radius = 41 * scale;
+    const outerRadius = radius + 7 * scale;
+    const innerRadius = radius * 0.48;
+    const t = typeof performance !== 'undefined' ? performance.now() * 0.001 : (game.time || 0);
 
-    // Outer Rotating Golden Filigree Circle
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 243, 184, 0.52)';
-    ctx.lineWidth = 1.5;
+
+    // 1. Soft Luminous Golden-Cyan Mana Halo Backdrop behind Ring
+    const auraGrad = ctx.createRadialGradient(cx, cy, radius * 0.18, cx, cy, outerRadius + 18 * scale);
+    auraGrad.addColorStop(0, 'rgba(92, 238, 255, 0.2)');
+    auraGrad.addColorStop(0.58, 'rgba(255, 224, 116, 0.13)');
+    auraGrad.addColorStop(0.84, 'rgba(64, 198, 255, 0.09)');
+    auraGrad.addColorStop(1, 'rgba(10, 24, 62, 0)');
+    ctx.fillStyle = auraGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerRadius + 18 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Subtle Counter-Rotating Inner Filigree Ring around Hero
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-t * 0.42);
+    ctx.strokeStyle = 'rgba(118, 240, 255, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, innerRadius, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let k = 0; k < 4; k++) {
+      const ka = (k * Math.PI) / 2;
+      const dx = Math.cos(ka) * innerRadius;
+      const dy = Math.sin(ka) * innerRadius;
+      ctx.fillStyle = k % 2 === 0 ? 'rgba(255, 243, 184, 0.72)' : 'rgba(108, 238, 255, 0.72)';
+      ctx.fillRect(Math.round(dx - 1), Math.round(dy - 1), 2, 2);
+    }
+    ctx.restore();
+
+    // 3. Luminous Rotating Golden-Cyan Mana Orbit Ring (Primary Orbital Band)
+    const orbitGlowGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+    orbitGlowGrad.addColorStop(0, 'rgba(255, 236, 140, 0.34)');
+    orbitGlowGrad.addColorStop(0.5, 'rgba(92, 238, 255, 0.3)');
+    orbitGlowGrad.addColorStop(1, 'rgba(255, 224, 118, 0.34)');
+    ctx.strokeStyle = orbitGlowGrad;
+    ctx.lineWidth = 5 * scale;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(112, 224, 255, 0.35)';
-    ctx.lineWidth = 1;
+    // Crisp solid golden rim + clockwise rotating golden rune-dash arc
+    ctx.strokeStyle = 'rgba(255, 240, 170, 0.56)';
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 5 * scale, 0, Math.PI * 2);
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Orbiting mana sparkles on the ring
-    for (let s = 0; s < 8; s++) {
-      const sa = t * 0.9 + (s * Math.PI * 2) / 8;
-      const sx = cx + Math.cos(sa) * (radius + 5 * scale);
-      const sy = cy + Math.sin(sa) * (radius + 5 * scale);
-      ctx.fillStyle = s % 2 === 0 ? 'rgba(255, 243, 184, 0.75)' : 'rgba(108, 226, 255, 0.75)';
-      ctx.fillRect(Math.round(sx - 0.5), Math.round(sy - 0.5), 1.5, 1.5);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(t * 0.58);
+    ctx.setLineDash([7 * scale, 5 * scale]);
+    ctx.strokeStyle = 'rgba(255, 248, 206, 0.88)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius - 2.5 * scale, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Counter-Rotating Cyan Astral Outer Orbit + Cardinal Rune Diamonds
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-t * 0.72);
+    ctx.setLineDash([9 * scale, 5 * scale, 2.5 * scale, 5 * scale]);
+    ctx.strokeStyle = 'rgba(96, 236, 255, 0.68)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, outerRadius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let n = 0; n < 4; n++) {
+      const na = (n * Math.PI) / 2;
+      const nx = Math.cos(na) * outerRadius;
+      const ny = Math.sin(na) * outerRadius;
+      ctx.fillStyle = n % 2 === 0 ? '#fff4b8' : '#7ef6ff';
+      ctx.beginPath();
+      ctx.moveTo(nx, ny - 2.4 * scale);
+      ctx.lineTo(nx + 2.4 * scale, ny);
+      ctx.lineTo(nx, ny + 2.4 * scale);
+      ctx.lineTo(nx - 2.4 * scale, ny);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 5. Twinkling Orbiting Mana Sparkles behind the Medallions (14 dual-lane star motes)
+    const drawSparkle = (sx, sy, twinkle, isGold) => {
+      const alpha = (0.3 + twinkle * 0.7).toFixed(2);
+      const col = isGold ? `rgba(255, 242, 168, ${alpha})` : `rgba(110, 244, 255, ${alpha})`;
+      const rx = Math.round(sx);
+      const ry = Math.round(sy);
+      ctx.fillStyle = col;
+      if (twinkle > 0.64) {
+        // Crisp 4-point SNES pixel star flare
+        ctx.fillRect(rx - 2, ry, 5, 1);
+        ctx.fillRect(rx, ry - 2, 1, 5);
+        ctx.fillStyle = `rgba(255, 255, 255, ${(0.55 + twinkle * 0.45).toFixed(2)})`;
+        ctx.fillRect(rx, ry, 1, 1);
+      } else {
+        ctx.fillRect(rx - 1, ry - 1, 2, 2);
+      }
+    };
+
+    for (let s = 0; s < 14; s++) {
+      const outerLane = s % 2 === 0;
+      const speed = outerLane ? 0.85 : -1.15;
+      const sa = t * speed + (s * Math.PI * 2) / 14;
+      const wobble = Math.sin(t * 2.6 + s * 1.3) * 1.8 * scale;
+      const sr = (outerLane ? outerRadius : radius - 3 * scale) + wobble;
+      const sx = cx + Math.cos(sa) * sr;
+      const sy = cy + Math.sin(sa) * sr;
+      const twinkle = 0.5 + 0.5 * Math.sin(t * 5.4 + s * 1.9);
+      drawSparkle(sx, sy, twinkle, s % 3 !== 1);
     }
 
     // Category Tabs above the ring
     this._ringCatHitTargets = [];
-    const tabY = cy - radius - 26;
+    const tabY = cy - outerRadius - 22;
     const tabWidths = [56, 72, 44];
     const totalTabW = tabWidths.reduce((a, b) => a + b, 0) + 8;
     let tabX = clamp(cx - totalTabW / 2, 10, CANVAS_W - totalTabW - 10);
@@ -2104,13 +2279,27 @@ export class GameUI {
       const h = 13;
       const active = i === catIdx;
 
-      ctx.fillStyle = active ? 'rgba(26, 62, 152, 0.95)' : 'rgba(10, 22, 58, 0.8)';
+      const tabGrad = ctx.createLinearGradient(tabX, tabY, tabX, tabY + h);
+      if (active) {
+        tabGrad.addColorStop(0, 'rgba(38, 86, 198, 0.96)');
+        tabGrad.addColorStop(1, 'rgba(15, 38, 104, 0.96)');
+      } else {
+        tabGrad.addColorStop(0, 'rgba(15, 32, 82, 0.84)');
+        tabGrad.addColorStop(1, 'rgba(7, 16, 46, 0.88)');
+      }
+      ctx.fillStyle = tabGrad;
       ctx.fillRect(tabX, tabY, w, h);
-      ctx.strokeStyle = active ? '#fff3b8' : 'rgba(169, 198, 245, 0.45)';
-      ctx.lineWidth = 1;
+
+      ctx.strokeStyle = active ? '#fff5be' : 'rgba(169, 198, 245, 0.45)';
+      ctx.lineWidth = active ? 1.2 : 1;
       ctx.strokeRect(tabX + 0.5, tabY + 0.5, w - 1, h - 1);
 
-      ctx.fillStyle = active ? '#fff3b8' : '#a9c6f5';
+      if (active) {
+        ctx.fillStyle = cObj.color || '#ffe98a';
+        ctx.fillRect(tabX + 2, tabY + 2, w - 4, 1);
+      }
+
+      ctx.fillStyle = active ? '#fff6cc' : '#a9c6f5';
       ctx.font = 'bold 6.5px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -2136,24 +2325,35 @@ export class GameUI {
         (catIdx === 0 && player.weapon === item.id) ||
         (catIdx === 1 && player.spell === item.id);
 
-      const medR = (isSelected ? 15 : 12) * scale;
+      const medR = (isSelected ? 15.5 : 12.2) * scale;
 
-      // Medallion Glow & Body
+      // Medallion Radiant Halo
       if (isSelected) {
-        const pulse = 0.55 + 0.45 * Math.sin(t * 8);
-        ctx.fillStyle = `rgba(255, 232, 128, ${(0.22 + pulse * 0.18).toFixed(2)})`;
+        const pulse = 0.55 + 0.45 * Math.sin(t * 7.5);
+        const halo = ctx.createRadialGradient(ix, iy, medR * 0.65, ix, iy, medR + 7.5);
+        halo.addColorStop(0, `rgba(255, 240, 148, ${(0.34 + pulse * 0.24).toFixed(2)})`);
+        halo.addColorStop(0.55, `rgba(98, 238, 255, ${(0.18 + pulse * 0.16).toFixed(2)})`);
+        halo.addColorStop(1, 'rgba(98, 238, 255, 0)');
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(ix, iy, medR + 4.5, 0, Math.PI * 2);
+        ctx.arc(ix, iy, medR + 7.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (isEquipped) {
+        ctx.fillStyle = 'rgba(104, 240, 255, 0.18)';
+        ctx.beginPath();
+        ctx.arc(ix, iy, medR + 3, 0, Math.PI * 2);
         ctx.fill();
       }
 
+      // Jewel-Like Medallion Body
       const grad = ctx.createLinearGradient(ix, iy - medR, ix, iy + medR);
       if (isSelected) {
-        grad.addColorStop(0, '#2c62d4');
-        grad.addColorStop(1, '#102663');
+        grad.addColorStop(0, '#3672e8');
+        grad.addColorStop(0.55, '#1d44a8');
+        grad.addColorStop(1, '#0e225c');
       } else {
-        grad.addColorStop(0, '#183682');
-        grad.addColorStop(1, '#091538');
+        grad.addColorStop(0, '#1e4299');
+        grad.addColorStop(1, '#09163c');
       }
 
       ctx.fillStyle = grad;
@@ -2161,8 +2361,24 @@ export class GameUI {
       ctx.arc(ix, iy, medR, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = isSelected ? '#fff6bd' : isEquipped ? '#70f7ff' : 'rgba(243, 198, 84, 0.65)';
-      ctx.lineWidth = isSelected ? 2 : 1.2;
+      // Subtle inner top specular arc
+      ctx.strokeStyle = 'rgba(200, 236, 255, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(ix, iy, Math.max(1, medR - 1.8), -Math.PI * 0.85, -Math.PI * 0.15);
+      ctx.stroke();
+
+      // Crisp outer gold/cyan bezel
+      ctx.strokeStyle = '#070b1a';
+      ctx.lineWidth = isSelected ? 3.2 : 2.2;
+      ctx.beginPath();
+      ctx.arc(ix, iy, medR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = isSelected ? '#fff7c2' : isEquipped ? '#70f7ff' : 'rgba(243, 198, 84, 0.72)';
+      ctx.lineWidth = isSelected ? 1.8 : 1.2;
+      ctx.beginPath();
+      ctx.arc(ix, iy, medR, 0, Math.PI * 2);
       ctx.stroke();
 
       // Draw Pixel Icon via SpriteBank
@@ -2181,7 +2397,7 @@ export class GameUI {
 
       // Lock marker / Equipped badge / Item quantity
       if (!unlocked && catIdx < 2) {
-        ctx.fillStyle = 'rgba(7, 11, 26, 0.85)';
+        ctx.fillStyle = 'rgba(7, 11, 26, 0.88)';
         ctx.fillRect(ix - 5, iy + 3, 10, 8);
         ctx.fillStyle = '#ff9482';
         ctx.font = 'bold 6px monospace';
@@ -2189,19 +2405,19 @@ export class GameUI {
         ctx.textBaseline = 'middle';
         ctx.fillText('LK', ix, iy + 7);
       } else if (isEquipped) {
-        ctx.fillStyle = '#0c1f52';
+        ctx.fillStyle = '#0a1c4d';
         ctx.fillRect(ix - 7, iy + medR - 5, 14, 7);
         ctx.strokeStyle = '#70f7ff';
         ctx.lineWidth = 0.8;
         ctx.strokeRect(ix - 7, iy + medR - 5, 14, 7);
-        ctx.fillStyle = '#70f7ff';
+        ctx.fillStyle = '#7ef8ff';
         ctx.font = 'bold 5.5px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('EQ', ix, iy + medR - 1.5);
       } else if (catIdx === 2) {
         const qty = player.items?.[item.id] || 0;
-        ctx.fillStyle = 'rgba(7, 11, 26, 0.9)';
+        ctx.fillStyle = 'rgba(7, 11, 26, 0.92)';
         ctx.fillRect(ix + 2, iy + 4, 13, 8);
         ctx.fillStyle = qty > 0 ? '#ffe97d' : '#ff7a7a';
         ctx.font = 'bold 6px monospace';
@@ -2210,16 +2426,19 @@ export class GameUI {
         ctx.fillText(`x${qty}`, ix + 8.5, iy + 8);
       }
 
-      // Bouncing golden cursor pointer above selected icon
+      // Bouncing golden SNES cursor pointer above selected icon
       if (isSelected) {
         const bob = Math.sin(t * 9) * 2;
         const py = iy - medR - 6 + bob;
-        ctx.fillStyle = '#fff3b8';
         ctx.beginPath();
-        ctx.moveTo(ix, py + 4);
-        ctx.lineTo(ix - 4, py - 1);
-        ctx.lineTo(ix + 4, py - 1);
+        ctx.moveTo(ix, py + 4.5);
+        ctx.lineTo(ix - 4.5, py - 1);
+        ctx.lineTo(ix + 4.5, py - 1);
         ctx.closePath();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#070b1a';
+        ctx.stroke();
+        ctx.fillStyle = '#fff5be';
         ctx.fill();
       }
 
@@ -2227,14 +2446,14 @@ export class GameUI {
     }
 
     // Bottom SNES Tooltip Banner on Canvas
-    const boxW = 324;
+    const boxW = 328;
     const boxH = 44;
     const bx = Math.round((CANVAS_W - boxW) / 2);
     const by = CANVAS_H - boxH - 8;
 
     const bg = ctx.createLinearGradient(bx, by, bx, by + boxH);
-    bg.addColorStop(0, 'rgba(26, 58, 138, 0.95)');
-    bg.addColorStop(1, 'rgba(11, 25, 69, 0.97)');
+    bg.addColorStop(0, 'rgba(28, 62, 148, 0.95)');
+    bg.addColorStop(1, 'rgba(10, 24, 68, 0.97)');
     ctx.fillStyle = bg;
     ctx.fillRect(bx, by, boxW, boxH);
 
@@ -2244,7 +2463,7 @@ export class GameUI {
     ctx.strokeStyle = '#fff3b8';
     ctx.lineWidth = 1.4;
     ctx.strokeRect(bx + 0.5, by + 0.5, boxW - 1, boxH - 1);
-    ctx.strokeStyle = 'rgba(184, 122, 34, 0.8)';
+    ctx.strokeStyle = 'rgba(184, 122, 34, 0.85)';
     ctx.lineWidth = 1;
     ctx.strokeRect(bx + 2.5, by + 2.5, boxW - 5, boxH - 5);
 
@@ -2293,7 +2512,7 @@ export class GameUI {
 
       ctx.fillStyle = '#9fc2f5';
       ctx.font = '6.5px monospace';
-      ctx.fillText('←→ Rotate · ↑↓ Switch Ring · Space/Click Select · Q/Esc Close', bx + 10, by + 31);
+      ctx.fillText('←→ Rotate · ↑↓ Switch Ring · Space/Enter/Click Select · Q/Esc Close', bx + 10, by + 31);
     }
 
     ctx.restore();

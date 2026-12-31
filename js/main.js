@@ -61,6 +61,8 @@ const game = {
   dt: 0,
   hitstop: 0,
   shake: 0,
+  flashAlpha: 0,
+  flashColor: '#ffffff',
   fade: { alpha: 0, dir: 0, callback: null },
   banner: { text: '', sub: '', timer: 0 },
   toasts: [],
@@ -80,6 +82,7 @@ const game = {
   floatTexts: [],
   pickups: [],
   hazards: [],
+  spiritSummons: [],
 
   progress: createFreshProgress(),
 
@@ -285,9 +288,27 @@ const game = {
     enemy.knockVy = knockY || 0;
 
     this.audio?.playSfx('hit');
-    this.addHitstop(isCrit ? 0.04 : 0.02);
-    this.addShake(isCrit ? 3.0 : 1.5);
-    this.spawnBurst(enemy.x, enemy.y, isCrit ? '#ffe57f' : '#ffffff', isCrit ? 10 : 6, 75);
+    this.addHitstop(isCrit ? 0.042 : 0.022);
+    this.addShake(isCrit ? 3.2 : 1.6);
+    this.spawnBurst(enemy.x, enemy.y, isCrit ? '#ffe57f' : '#ffffff', isCrit ? 12 : 8, isCrit ? 92 : 76);
+    // Crisp 4-point star impact sparks
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + 0.4;
+      this.spawnParticle({
+        x: enemy.x,
+        y: enemy.y,
+        vx: Math.cos(a) * (isCrit ? 115 : 80),
+        vy: Math.sin(a) * (isCrit ? 115 : 80),
+        life: 0.18,
+        maxLife: 0.18,
+        color: isCrit ? '#fff6b0' : '#ffe57f',
+        size: isCrit ? 3.2 : 2.4,
+        glow: true,
+      });
+    }
+    if (isCrit) {
+      this.triggerFlash('#fff6cc', 0.10);
+    }
     this.spawnFloatText(
       enemy.x + (Math.random() - 0.5) * 6,
       enemy.y - 10,
@@ -350,6 +371,14 @@ const game = {
 
   addHitstop(sec) {
     this.hitstop = Math.max(this.hitstop, Math.min(0.16, sec || 0));
+  },
+
+  triggerFlash(color = '#ffffff', alpha = 0.32) {
+    const clamped = Math.max(0, Math.min(0.65, alpha || 0));
+    if (clamped >= this.flashAlpha) {
+      this.flashColor = color || '#ffffff';
+      this.flashAlpha = clamped;
+    }
   },
 
   grantXp(amount) {
@@ -416,6 +445,8 @@ const game = {
     this.floatTexts = [];
     this.pickups = [];
     this.hazards = [];
+    this.spiritSummons = [];
+    this.flashAlpha = 0;
 
     // Spawn regular enemies from map definition
     if (this.map.enemySpawns) {
@@ -424,10 +455,13 @@ const game = {
       }
     }
 
+    // Extract multi-tile landmarks (cottages, fountain, temple gates, pillars, trees, waterwheel)
+    buildMapLandmarks(this.map);
+
     // Snap camera immediately to player
     this._updateCamera(1, true);
 
-    // Pre-scan ambient environment landmarks (chimneys, springs, altars, portals) & seed motes
+    // Pre-scan ambient environment landmarks (chimneys, springs, altars, portals, waterfalls) & seed motes
     initMapEnvironment(this.map);
 
     // Update music & show area banner (skip banner on title screen)
@@ -750,10 +784,12 @@ const game = {
     this.activeBossTrigger = null;
 
     this.audio?.playSfx('questComplete');
-    this.addShake(8);
-    this.addHitstop(0.1);
-    this.spawnBurst(bx, by, '#ffe57f', 32, 120);
-    this.spawnBurst(bx, by, '#7ef9ff', 20, 90);
+    this.addShake(8.5);
+    this.addHitstop(0.11);
+    this.triggerFlash('#fff6d6', 0.50);
+    this.spawnBurst(bx, by, '#ffe57f', 36, 130);
+    this.spawnBurst(bx, by, '#7ef9ff', 24, 100);
+    this.spawnBurst(bx, by, '#ffffff', 16, 75);
     this.grantXp(xpGain);
     this.boss = null;
 
@@ -1228,16 +1264,157 @@ function drawHazards(ctx, time) {
 }
 
 // ============================================================================
-// Lush SNES Ambient Environment, Depth Shadows & Canopy Overhang System
+// Multi-Tile Landmark Extraction (True 3/4 Secret of Mana Y-Sorting!)
+// ============================================================================
+function buildMapLandmarks(map) {
+  if (!map) return;
+  map._usesLandmarks = true;
+  map._landmarks = [];
+  if (!map.tiles || !map.rows || !map.cols) return;
+
+  const rows = map.rows;
+  const cols = map.cols;
+  const tiles = map.tiles;
+  const isOverworld = map.id === 'overworld' || map.theme === 'overworld';
+  const visited = new Uint8Array(rows * cols);
+  const dirs = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ];
+
+  const floodBox = (startR, startC, matchFn) => {
+    let minC = startC;
+    let maxC = startC;
+    let minR = startR;
+    let maxR = startR;
+    const queue = [[startR, startC]];
+    visited[startR * cols + startC] = 1;
+    let head = 0;
+    while (head < queue.length) {
+      const [r, c] = queue[head++];
+      if (c < minC) minC = c;
+      if (c > maxC) maxC = c;
+      if (r < minR) minR = r;
+      if (r > maxR) maxR = r;
+      for (let d = 0; d < 4; d++) {
+        const nr = r + dirs[d][0];
+        const nc = c + dirs[d][1];
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+        const idx = nr * cols + nc;
+        if (visited[idx]) continue;
+        if (matchFn(tiles[nr][nc])) {
+          visited[idx] = 1;
+          queue.push([nr, nc]);
+        }
+      }
+    }
+    return { minC, maxC, minR, maxR };
+  };
+
+  const isTree = (c, r) => r >= 0 && r < rows && c >= 0 && c < cols && tiles[r][c] === T.TREE;
+
+  for (let r = 0; r < rows; r++) {
+    const row = tiles[r];
+    for (let c = 0; c < cols; c++) {
+      const tile = row[c];
+      const idx = r * cols + c;
+
+      // 1. Contiguous rectangular cottage blocks (T.HOUSE_ROOF + T.HOUSE_WALL)
+      if (!visited[idx] && (tile === T.HOUSE_ROOF || tile === T.HOUSE_WALL)) {
+        const box = floodBox(r, c, (t) => t === T.HOUSE_ROOF || t === T.HOUSE_WALL);
+        const centerX = ((box.minC + box.maxC + 1) / 2) * TILE;
+        const bottomWallY = (box.maxR + 1) * TILE;
+        map._landmarks.push({
+          kind: 'cottage',
+          x: centerX,
+          y: bottomWallY + 2,
+        });
+        continue;
+      }
+
+      // 2. Contiguous 2x2 Mana Healing Spring (T.SPRING)
+      if (!visited[idx] && tile === T.SPRING) {
+        const box = floodBox(r, c, (t) => t === T.SPRING);
+        const centerX = ((box.minC + box.maxC + 1) / 2) * TILE;
+        const centerY = ((box.minR + box.maxR + 1) / 2) * TILE;
+        map._landmarks.push({
+          kind: 'fountain',
+          x: centerX,
+          y: centerY + 12,
+        });
+        continue;
+      }
+
+      // 3. 2-wide Elemental Temple Gates on Overworld
+      if (
+        isOverworld &&
+        !visited[idx] &&
+        (tile === T.PORTAL_EARTH || tile === T.PORTAL_WATER || tile === T.PORTAL_FIRE)
+      ) {
+        const targetTile = tile;
+        const box = floodBox(r, c, (t) => t === targetTile);
+        const centerX = ((box.minC + box.maxC + 1) / 2) * TILE;
+        const portalBottomY = (box.maxR + 1) * TILE;
+        const element =
+          targetTile === T.PORTAL_EARTH ? 'earth' : targetTile === T.PORTAL_WATER ? 'water' : 'fire';
+        map._landmarks.push({
+          kind: 'temple_gate',
+          element,
+          x: centerX,
+          y: portalBottomY + 4,
+        });
+        continue;
+      }
+
+      // 4. Temple / Arena Pillars
+      if (tile === T.PILLAR) {
+        map._landmarks.push({
+          kind: 'pillar',
+          x: c * TILE + 8,
+          y: r * TILE + 16,
+        });
+        continue;
+      }
+
+      // 5. Lush Staggered Oak Trees (isolated trees + ~2-tile staggered woodland clusters)
+      if (tile === T.TREE) {
+        const isolated = !isTree(c, r - 1) && !isTree(c, r + 1) && !isTree(c - 1, r) && !isTree(c + 1, r);
+        if (isolated || (c + (r % 2)) % 2 === 0) {
+          map._landmarks.push({
+            kind: 'tree',
+            x: c * TILE + 8,
+            y: r * TILE + 16,
+          });
+        }
+      }
+    }
+  }
+
+  // 6. Scenic Azure River Waterwheel right beside the main east bridge on Overworld
+  if (isOverworld) {
+    map._landmarks.push({
+      kind: 'waterwheel',
+      x: 40.5 * TILE,
+      y: 22.8 * TILE,
+    });
+  }
+}
+
+// ============================================================================
+// Lush SNES Ambient Environment & Ground Depth Shadow System
 // ============================================================================
 const envState = {
   theme: 'overworld',
-  chimneys: [],     // [{ x, y, timer }]
-  smokePuffs: [],   // [{ x, y, vx, vy, r, life, maxLife }]
-  springCenters: [],// [{ x, y }]
-  altars: [],       // [{ x, y }]
-  portalGlows: [],  // [{ x, y, color }]
-  motes: [],        // lean pool of 22 ambient motes
+  chimneys: [],         // [{ x, y, timer }]
+  smokePuffs: [],       // [{ x, y, vx, vy, r, life, maxLife }]
+  waterfallSources: [], // [{ x, y, timer, spread }]
+  mistPuffs: [],        // [{ x, y, vx, vy, r, life, maxLife }]
+  springCenters: [],    // [{ x, y }]
+  altars: [],           // [{ x, y }]
+  portalGlows: [],      // [{ x, y, color }]
+  motes: [],            // lean pool of 22 ambient motes
 };
 
 const ELEVATED_SHADOW_CASTERS = new Set([
@@ -1328,12 +1505,29 @@ function initMapEnvironment(map) {
   envState.theme = map?.theme || 'overworld';
   envState.chimneys = [];
   envState.smokePuffs = [];
+  envState.waterfallSources = [];
+  envState.mistPuffs = [];
   envState.springCenters = [];
   envState.altars = [];
   envState.portalGlows = [];
   envState.motes = [];
 
   if (!map || !map.tiles) return;
+
+  // Align chimney smoke cleanly with the top-right stone chimney on each cottage landmark
+  const hasCottageLandmarks =
+    map._usesLandmarks && Array.isArray(map._landmarks) && map._landmarks.some((lm) => lm.kind === 'cottage');
+  if (hasCottageLandmarks) {
+    for (const lm of map._landmarks) {
+      if (lm.kind === 'cottage') {
+        envState.chimneys.push({
+          x: lm.x + 21,
+          y: lm.y - 72,
+          timer: Math.random() * 0.9,
+        });
+      }
+    }
+  }
 
   let springSumX = 0;
   let springSumY = 0;
@@ -1343,7 +1537,7 @@ function initMapEnvironment(map) {
     const row = map.tiles[r];
     for (let c = 0; c < map.cols; c++) {
       const tile = row[c];
-      if (tile === T.HOUSE_ROOF) {
+      if (!hasCottageLandmarks && tile === T.HOUSE_ROOF) {
         const upSame = r > 0 && map.tiles[r - 1][c] === T.HOUSE_ROOF;
         const rightSame = c + 1 < map.cols && row[c + 1] === T.HOUSE_ROOF;
         if (!upSame && !rightSame) {
@@ -1371,6 +1565,17 @@ function initMapEnvironment(map) {
 
   if (springCount > 0) {
     envState.springCenters.push({ x: springSumX / springCount, y: springSumY / springCount });
+  }
+
+  // Gentle white waterfall mist emitters along the northern Azure River & Water Temple lake cliff + waterwheel
+  if (map.id === 'overworld' || map.theme === 'overworld') {
+    envState.waterfallSources.push(
+      { x: 43.0 * TILE, y: 2.3 * TILE, spread: 20, timer: 0.1 },
+      { x: 48.5 * TILE, y: 3.2 * TILE, spread: 22, timer: 0.25 },
+      { x: 54.0 * TILE, y: 3.2 * TILE, spread: 26, timer: 0.4 },
+      { x: 59.0 * TILE, y: 3.2 * TILE, spread: 18, timer: 0.55 },
+      { x: 40.9 * TILE, y: 22.7 * TILE, spread: 10, timer: 0.2 }
+    );
   }
 
   const count = envState.theme === 'overworld' ? 24 : envState.theme === 'fire' ? 22 : 20;
@@ -1429,10 +1634,10 @@ function updateAmbientEnvironment(dt) {
       if (ch.timer <= 0) {
         ch.timer = 0.75 + Math.random() * 0.45;
         if (
-          ch.x >= camX - 24 &&
-          ch.x <= camX + CANVAS_W + 24 &&
-          ch.y >= camY - 24 &&
-          ch.y <= camY + CANVAS_H + 40 &&
+          ch.x >= camX - 32 &&
+          ch.x <= camX + CANVAS_W + 32 &&
+          ch.y >= camY - 32 &&
+          ch.y <= camY + CANVAS_H + 48 &&
           envState.smokePuffs.length < 24
         ) {
           envState.smokePuffs.push({
@@ -1460,9 +1665,50 @@ function updateAmbientEnvironment(dt) {
       sp.r += dt * 1.4;
     }
   }
+
+  // Gentle white waterfall & waterwheel mist particles
+  if (envState.waterfallSources.length > 0) {
+    for (let i = 0; i < envState.waterfallSources.length; i++) {
+      const wf = envState.waterfallSources[i];
+      wf.timer -= dt;
+      if (wf.timer <= 0) {
+        wf.timer = 0.30 + Math.random() * 0.25;
+        if (
+          wf.x >= camX - 48 &&
+          wf.x <= camX + CANVAS_W + 48 &&
+          wf.y >= camY - 48 &&
+          wf.y <= camY + CANVAS_H + 48 &&
+          envState.mistPuffs.length < 26
+        ) {
+          envState.mistPuffs.push({
+            x: wf.x + (Math.random() - 0.5) * wf.spread * 2,
+            y: wf.y + (Math.random() - 0.5) * 5,
+            vx: (Math.random() - 0.35) * 7,
+            vy: -4 - Math.random() * 6,
+            r: 2.2 + Math.random() * 1.8,
+            life: 1.1 + Math.random() * 0.65,
+            maxLife: 1.75,
+          });
+        }
+      }
+    }
+
+    for (let i = envState.mistPuffs.length - 1; i >= 0; i--) {
+      const mp = envState.mistPuffs[i];
+      mp.life -= dt;
+      if (mp.life <= 0) {
+        envState.mistPuffs.splice(i, 1);
+        continue;
+      }
+      mp.x += (mp.vx + Math.sin(t * 2.4 + i) * 3) * dt;
+      mp.y += mp.vy * dt;
+      mp.r += dt * 2.1;
+    }
+  }
 }
 
 function drawGroundDepthShadows(ctx, map, minCol, maxCol, minRow, maxRow) {
+  const usesLandmarks = Boolean(map && map._usesLandmarks);
   ctx.save();
   for (let r = minRow; r <= maxRow; r++) {
     const row = map.tiles[r];
@@ -1471,11 +1717,13 @@ function drawGroundDepthShadows(ctx, map, minCol, maxCol, minRow, maxRow) {
     for (let c = minCol; c <= maxCol; c++) {
       const tile = row[c];
       if (!ELEVATED_SHADOW_CASTERS.has(tile)) continue;
+      // Multi-tile landmarks render their own lush tailored oval shadows
+      if (usesLandmarks && (tile === T.TREE || tile === T.HOUSE_WALL || tile === T.PILLAR)) continue;
 
       const x = c * TILE;
       const y = r * TILE;
 
-      // Southern drop shadow onto walkable ground below trees, cliffs, houses, walls & pillars
+      // Southern drop shadow onto walkable ground below cliffs & temple walls
       if (southRow) {
         const southTile = southRow[c];
         if (!NO_SHADOW_RECEIVERS.has(southTile) && southTile !== tile) {
@@ -1506,35 +1754,23 @@ function drawGroundDepthShadows(ctx, map, minCol, maxCol, minRow, maxRow) {
   ctx.restore();
 }
 
-function drawCanopyOverhangs(ctx, map, minCol, maxCol, minRow, maxRow) {
-  ctx.save();
-  for (let r = minRow; r <= maxRow; r++) {
-    const row = map.tiles[r];
-    if (!row) continue;
-    const northRow = r > 0 ? map.tiles[r - 1] : null;
-    for (let c = minCol; c <= maxCol; c++) {
-      const tile = row[c];
-      if (tile === T.TREE) {
-        const northTile = northRow ? northRow[c] : T.TREE;
-        // Soft sunlit rounded canopy crest overlapping 3px north onto open tiles for 3D woodland depth
-        if (northTile !== T.TREE && northTile !== T.CLIFF) {
-          const x = c * TILE;
-          const y = r * TILE;
-          ctx.fillStyle = '#25713b';
-          ctx.fillRect(x + 2, y - 2, 12, 2);
-          ctx.fillRect(x + 4, y - 3, 8, 1);
-          ctx.fillStyle = '#58c04a';
-          ctx.fillRect(x + 3, y - 2, 9, 1);
-          ctx.fillStyle = '#9de64e';
-          ctx.fillRect(x + 4, y - 2, 5, 1);
-        }
-      }
-    }
-  }
-  ctx.restore();
-}
-
 function drawAmbientEnvironment(ctx, time) {
+  // Gentle white waterfall & waterwheel mist puffs
+  if (envState.mistPuffs.length > 0) {
+    ctx.save();
+    for (let i = 0; i < envState.mistPuffs.length; i++) {
+      const mp = envState.mistPuffs[i];
+      const frac = Math.max(0, Math.min(1, mp.life / mp.maxLife));
+      const fadeIn = Math.min(1, (1 - frac) * 4.5);
+      const a = frac * fadeIn * 0.34;
+      ctx.fillStyle = `rgba(235, 250, 255, ${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(Math.round(mp.x), Math.round(mp.y), mp.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   // Cottage chimney smoke puffs
   if (envState.smokePuffs.length > 0) {
     ctx.save();
@@ -1703,6 +1939,20 @@ function drawLightingOverlay(ctx, camX, camY, time) {
     drawGlow(p.x, p.y, rad + Math.sin(time * 16) * 2, col);
   }
 
+  // Glowing Elemental Spirit Summon aura halos
+  for (let i = 0; i < game.spiritSummons.length; i++) {
+    const s = game.spiritSummons[i];
+    const frac = Math.max(0, Math.min(1, s.timer / (s.maxTimer || 0.78)));
+    const alpha = (0.36 * Math.sin(frac * Math.PI)).toFixed(3);
+    const col =
+      s.spirit === 'ember'
+        ? `rgba(255, 150, 55, ${alpha})`
+        : s.spirit === 'aqua'
+          ? `rgba(110, 245, 255, ${alpha})`
+          : `rgba(125, 255, 155, ${alpha})`;
+    drawGlow(s.x, s.y - 8, 38 + (1 - frac) * 14, col);
+  }
+
   // Glowing projectiles (fireball, mana_orb, frost_shard)
   for (const pr of game.projectiles) {
     if (pr.kind === 'fireball' || pr.kind === 'fire_orb') {
@@ -1758,6 +2008,24 @@ function drawLightingOverlay(ctx, camX, camY, time) {
   ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 }
 
+function updateSpiritSummons(dt) {
+  for (let i = game.spiritSummons.length - 1; i >= 0; i--) {
+    const s = game.spiritSummons[i];
+    s.timer -= dt;
+    if (s.timer <= 0) {
+      game.spiritSummons.splice(i, 1);
+    }
+  }
+}
+
+function checkBossPhaseFlash() {
+  if (game.boss && game.boss.phase >= 2 && (game.boss._lastFlashedPhase || 1) < 2) {
+    game.boss._lastFlashedPhase = 2;
+    const metaColor = BOSS_META[game.boss.id]?.color || '#ff6b35';
+    game.triggerFlash(game.boss.id === 'cerberus' ? '#ff3b30' : metaColor, 0.38);
+  }
+}
+
 // ============================================================================
 // Main Update & Render Loop
 // ============================================================================
@@ -1780,9 +2048,12 @@ function update(dt) {
     }
   }
 
-  // Screen shake decay
+  // Screen shake & flash decay
   if (game.shake > 0) {
     game.shake = Math.max(0, game.shake - dt * 18);
+  }
+  if (game.flashAlpha > 0) {
+    game.flashAlpha = Math.max(0, game.flashAlpha - dt * 1.45);
   }
 
   // Delayed victory transition after Mana Beast / Boss Rush final kill
@@ -1798,8 +2069,9 @@ function update(dt) {
   // Always read & clear frame input so touch taps never get stuck
   const input = buildFrameInput();
 
-  // Hitstop freeze frames (keep particles & UI ticking smoothly!)
+  // Hitstop freeze frames (keep flash & UI ticking smoothly!)
   if (game.hitstop > 0) {
+    checkBossPhaseFlash();
     game.hitstop = Math.max(0, game.hitstop - dt);
     game.ui?.update(dt);
     return;
@@ -1822,8 +2094,10 @@ function update(dt) {
     updateEnemies(game, dt);
     if (game.boss) updateBoss(game, game.boss, dt);
     updateProjectiles(game, dt);
+    checkBossPhaseFlash();
     updateHazards(game, dt);
     updatePickups(game, dt);
+    updateSpiritSummons(dt);
     updateParticles(game, dt);
     game._updateCamera(dt, false);
     updateAmbientEnvironment(dt);
@@ -1832,6 +2106,7 @@ function update(dt) {
     updateAmbientEnvironment(dt);
   } else {
     // Ring menu, dialog, skilltree, victory, gameover: gently update visual particles/ambient
+    updateSpiritSummons(dt * 0.25);
     updateParticles(game, dt * 0.25);
     updateAmbientEnvironment(dt * 0.35);
   }
@@ -1872,14 +2147,30 @@ function render(ctx) {
     }
   }
 
-  // Pass 1.5: Soft 3D Ground Cast Shadows under Trees, Cliffs, Houses & Temple Walls
+  // Pass 1.5: Soft 3D Ground Cast Shadows under Cliffs & Temple Walls
   drawGroundDepthShadows(ctx, map, minCol, maxCol, minRow, maxRow);
 
   // Pass 2: Ground Hazards (warning telegraphs & active eruptions/beams)
   drawHazards(ctx, game.time);
 
-  // Pass 3: Y-Sorted World Actors (Props, Chests, Pickups, NPCs, Enemies, Hero, Boss)
+  // Pass 3: True 3/4 Y-Sorted World Actors & Multi-Tile Landmarks
+  // (Landmarks, Props, Chests, Pickups, NPCs, Enemies, Hero, Boss, Spirit Summons)
   const drawList = [];
+
+  if (map._landmarks && map._landmarks.length > 0 && typeof game.sprites.drawLandmark === 'function') {
+    const viewMinX = camX - 64;
+    const viewMaxX = camX + CANVAS_W + 64;
+    const viewMinY = camY - 64;
+    const viewMaxY = camY + CANVAS_H + 96;
+    for (let i = 0; i < map._landmarks.length; i++) {
+      const lm = map._landmarks[i];
+      if (lm.x < viewMinX || lm.x > viewMaxX || lm.y < viewMinY || lm.y > viewMaxY) continue;
+      drawList.push({
+        y: lm.y,
+        draw: () => game.sprites.drawLandmark(ctx, lm, game.time),
+      });
+    }
+  }
 
   if (map.props) {
     for (const prop of map.props) {
@@ -1944,6 +2235,14 @@ function render(ctx) {
     });
   }
 
+  for (let i = 0; i < game.spiritSummons.length; i++) {
+    const summon = game.spiritSummons[i];
+    drawList.push({
+      y: summon.y + 6,
+      draw: () => game.sprites.drawSpiritSummon?.(ctx, summon, game.time),
+    });
+  }
+
   drawList.sort((a, b) => a.y - b.y);
   for (let i = 0; i < drawList.length; i++) {
     drawList[i].draw();
@@ -1953,9 +2252,6 @@ function render(ctx) {
   for (const pr of game.projectiles) {
     game.sprites.drawProjectile(ctx, pr, game.time);
   }
-
-  // Pass 4.5: Canopy Overhang Pass (treetop crowns overlapping open tiles above)
-  drawCanopyOverhangs(ctx, map, minCol, maxCol, minRow, maxRow);
 
   // Pass 5: Combat Particles (Normal + Additive Glow)
   for (const pt of game.particles) {
@@ -1969,7 +2265,7 @@ function render(ctx) {
     ctx.restore();
   }
 
-  // Pass 5.5: Lush Ambient Environment Layer (leaves, pollen, butterflies, smoke, embers, sparkles)
+  // Pass 5.5: Lush Ambient Environment Layer (waterfall mist, smoke, leaves, pollen, butterflies, embers, sparkles)
   drawAmbientEnvironment(ctx, game.time);
 
   // Pass 7: Floating Damage & Status Numbers (world space)
@@ -1996,6 +2292,15 @@ function render(ctx) {
 
   // Pass 6: Screen-Space Sunlit God-Rays, Glows & Warm SNES Atmosphere Grade
   drawLightingOverlay(ctx, camX, camY, game.time);
+
+  // Pass 6.5: Subtle Screen Flash Post-Pass (Lv2 Mana Burst, Spirit Magic, Boss Phase 2 & Defeat)
+  if (game.flashAlpha > 0.005) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.65, game.flashAlpha);
+    ctx.fillStyle = game.flashColor || '#ffffff';
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.restore();
+  }
 
   // Pass 8: Area Transition Fade Curtain
   if (game.fade.alpha > 0.01) {

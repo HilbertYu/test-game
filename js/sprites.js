@@ -3073,6 +3073,270 @@ function bakeIconBank() {
 }
 
 // ============================================================================
+// TRANSPARENT OVERLAY BAKERS FOR SEAMLESS PAINTERLY 128x128 TERRAIN TEXTURES
+// ============================================================================
+
+function bakeFlowerOverlays() {
+  const palettes = [
+    [
+      { x: 4, y: 5, p: '#fffaf0', c: '#f5b031' },
+      { x: 11, y: 4, p: '#ffe05c', c: '#e67e22' },
+      { x: 8, y: 11, p: '#ff8ec4', c: '#fff8d6' },
+      { x: 3, y: 12, p: '#fffaf0', c: '#f5b031' },
+    ],
+    [
+      { x: 5, y: 4, p: '#ff8ec4', c: '#fff8d6' },
+      { x: 12, y: 7, p: '#fffaf0', c: '#f5b031' },
+      { x: 6, y: 11, p: '#9ee6ff', c: '#ffffff' },
+      { x: 11, y: 13, p: '#ffe05c', c: '#e67e22' },
+    ],
+    [
+      { x: 3, y: 6, p: '#ffe05c', c: '#e67e22' },
+      { x: 9, y: 4, p: '#fffaf0', c: '#f5b031' },
+      { x: 12, y: 11, p: '#ff8ec4', c: '#fff8d6' },
+      { x: 5, y: 13, p: '#ffe05c', c: '#ffffff' },
+    ],
+    [
+      { x: 4, y: 4, p: '#9ee6ff', c: '#ffffff' },
+      { x: 11, y: 5, p: '#fffaf0', c: '#f5b031' },
+      { x: 7, y: 9, p: '#ffe05c', c: '#e67e22' },
+      { x: 12, y: 12, p: '#fffaf0', c: '#ff8ec4' },
+    ],
+  ];
+  return palettes.map(bouquet => [0, 1].map(frame => {
+    const { c, ctx } = makeCanvas(16, 16);
+    const sw = frame & 1;
+    for (const f of bouquet) {
+      const fx = Math.min(14, Math.max(1, f.x + sw));
+      px(ctx, f.x, f.y + 2, 'rgba(20, 72, 34, 0.78)');
+      px(ctx, f.x - 1, f.y + 1, '#2b823c');
+      px(ctx, f.x + 1, f.y + 1, '#68d158');
+      px(ctx, fx, f.y - 1, f.p);
+      px(ctx, fx - 1, f.y, f.p);
+      px(ctx, fx + 1, f.y, f.p);
+      px(ctx, fx, f.y + 1, f.p);
+      px(ctx, fx, f.y, f.c);
+    }
+    return c;
+  }));
+}
+
+function bakeTallGrassOverlays() {
+  const layouts = [
+    [[3, 6], [10, 5], [6, 11], [12, 13]],
+    [[4, 5], [11, 7], [3, 12], [9, 13]],
+    [[2, 7], [9, 4], [7, 10], [13, 12]],
+    [[5, 6], [12, 5], [4, 11], [10, 13]],
+  ];
+  return layouts.map(clusters => [0, 1].map(frame => {
+    const { c, ctx } = makeCanvas(16, 16);
+    const sw = frame & 1;
+    for (const [bx, by] of clusters) {
+      rect(ctx, bx - 2, by, 5, 2, 'rgba(20, 68, 38, 0.65)');
+      px(ctx, bx - 1, by - 1, '#2d8840');
+      px(ctx, bx, by - 1, '#43b049');
+      px(ctx, bx + 1, by - 1, '#2d8840');
+      px(ctx, bx + 2, by - 1, '#43b049');
+      px(ctx, bx - 1 + sw, by - 2, '#68d158');
+      px(ctx, bx + sw, by - 3, '#9eef64');
+      px(ctx, bx + 1 + sw, by - 2, '#7ee05a');
+      px(ctx, bx + 2 + sw, by - 3, '#c4f87c');
+    }
+    return c;
+  }));
+}
+
+// Soft organic curved grass-tuft border overlays for seamless dirt/sand -> grass transitions
+function bakeOrganicGrassEdges() {
+  const edges = [];
+  for (let mask = 0; mask < 16; mask++) {
+    edges[mask] = [0, 1].map(v => {
+      const { c, ctx } = makeCanvas(16, 16);
+      if (mask === 0) return c;
+      const nG = (mask & 1) !== 0;
+      const eG = (mask & 2) !== 0;
+      const sG = (mask & 4) !== 0;
+      const wG = (mask & 8) !== 0;
+      const gMain = '#469c46';
+      const gDeep = '#2d7537';
+      const gMid = '#58b34e';
+      const gHi = '#7fd45b';
+      const rim = 'rgba(104, 72, 38, 0.34)';
+
+      if (nG) {
+        rect(ctx, 0, 0, 16, 2, gMain);
+        rect(ctx, 0, 2, 16, 1, gDeep);
+        rect(ctx, 0, 3, 16, 1, rim);
+        const tufts = v === 0 ? [1, 5, 9, 13] : [2, 6, 11, 14];
+        for (const gx of tufts) {
+          rect(ctx, gx, 2, 2, 1, gMid);
+          px(ctx, gx, 3, gDeep);
+          px(ctx, gx + 1, 1, gHi);
+        }
+      }
+      if (sG) {
+        rect(ctx, 0, 14, 16, 2, gMain);
+        rect(ctx, 0, 13, 16, 1, gMid);
+        rect(ctx, 0, 12, 16, 1, rim);
+        const tufts = v === 0 ? [2, 6, 10, 14] : [1, 5, 9, 13];
+        for (const gx of tufts) {
+          rect(ctx, gx - 1, 13, 2, 1, gHi);
+          px(ctx, gx, 12, gMain);
+          px(ctx, gx - 1, 14, gDeep);
+        }
+      }
+      if (wG) {
+        rect(ctx, 0, 0, 2, 16, gMain);
+        rect(ctx, 2, 0, 1, 16, gDeep);
+        rect(ctx, 3, 0, 1, 16, rim);
+        const tufts = v === 0 ? [2, 6, 10, 13] : [1, 5, 9, 14];
+        for (const gy of tufts) {
+          rect(ctx, 2, gy, 1, 2, gMid);
+          px(ctx, 3, gy, gDeep);
+          px(ctx, 1, gy + 1, gHi);
+        }
+      }
+      if (eG) {
+        rect(ctx, 14, 0, 2, 16, gMain);
+        rect(ctx, 13, 0, 1, 16, gDeep);
+        rect(ctx, 12, 0, 1, 16, rim);
+        const tufts = v === 0 ? [3, 7, 11] : [2, 6, 10, 13];
+        for (const gy of tufts) {
+          rect(ctx, 13, gy, 1, 2, gMid);
+          px(ctx, 12, gy + 1, gDeep);
+          px(ctx, 14, gy, gHi);
+        }
+      }
+
+      // Smooth rounded grass corners when two adjacent sides border grass
+      if (nG && wG) {
+        drawCirclePx(ctx, 1, 1, 4.4, gMain);
+        px(ctx, 4, 3, gDeep); px(ctx, 3, 4, gDeep); px(ctx, 2, 2, gHi);
+      }
+      if (nG && eG) {
+        drawCirclePx(ctx, 14, 1, 4.4, gMain);
+        px(ctx, 11, 3, gDeep); px(ctx, 12, 4, gDeep); px(ctx, 13, 2, gHi);
+      }
+      if (sG && wG) {
+        drawCirclePx(ctx, 1, 14, 4.4, gMain);
+        px(ctx, 4, 12, gMid); px(ctx, 3, 11, gMid); px(ctx, 2, 13, gHi);
+      }
+      if (sG && eG) {
+        drawCirclePx(ctx, 14, 14, 4.4, gMain);
+        px(ctx, 11, 12, gMid); px(ctx, 12, 11, gMid); px(ctx, 13, 13, gHi);
+      }
+      return c;
+    });
+  }
+
+  // Diagonal inner-corner tufts for curved village roads
+  const corners = {};
+  for (const [k, cx, cy] of [['nw', 0, 0], ['ne', 15, 0], ['sw', 0, 15], ['se', 15, 15]]) {
+    const { c, ctx } = makeCanvas(16, 16);
+    drawCirclePx(ctx, cx, cy, 2.6, '#469c46');
+    drawCirclePx(ctx, cx + (cx === 0 ? 1 : -1), cy + (cy === 0 ? 1 : -1), 1.2, '#7fd45b');
+    corners[k] = c;
+  }
+  return { edges, corners };
+}
+
+function bakeLilyPadOverlays() {
+  return [0, 1, 2, 3].map(frame => {
+    const { c, ctx } = makeCanvas(16, 16);
+    const bob = (frame === 1 || frame === 2) ? 1 : 0;
+    drawEllipsePx(ctx, 8, 9 + bob, 4.6, 3.3, 'rgba(14, 58, 78, 0.55)');
+    drawEllipsePx(ctx, 8, 8 + bob, 4.4, 3.2, '#288542');
+    drawEllipsePx(ctx, 7.5, 7.4 + bob, 3.1, 2.1, '#58c958');
+    // Classic lily pad notch (clear pixels)
+    ctx.clearRect(11, 7 + bob, 3, 2);
+    // Pink lotus blossom
+    px(ctx, 7, 6 + bob, '#ff8cc6');
+    px(ctx, 9, 6 + bob, '#ff8cc6');
+    px(ctx, 8, 5 + bob, '#ffc4e2');
+    px(ctx, 8, 6 + bob, '#fff39c');
+    return c;
+  });
+}
+
+function bakeTintedSilhouette(src, fillStyle) {
+  const { c, ctx } = makeCanvas(src.naturalWidth || src.width, src.naturalHeight || src.height);
+  ctx.drawImage(src, 0, 0);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = fillStyle;
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.globalCompositeOperation = 'source-over';
+  return c;
+}
+
+function bakeTiled256(src) {
+  const w = src.naturalWidth || src.width || 128;
+  const h = src.naturalHeight || src.height || 128;
+  const { c, ctx } = makeCanvas(w * 2, h * 2);
+  ctx.drawImage(src, 0, 0);
+  ctx.drawImage(src, w, 0);
+  ctx.drawImage(src, 0, h);
+  ctx.drawImage(src, w, h);
+  return c;
+}
+
+// Bake an unmistakable unlit iron brazier from brazier.png (keeps pedestal & bowl, extinguishes top flames)
+function bakeUnlitBrazier(src) {
+  const w = src.naturalWidth || src.width || 20;
+  const h = src.naturalHeight || src.height || 28;
+  const { c, ctx } = makeCanvas(w, h);
+  // Draw only the bowl & stone/iron pedestal (y >= 11) so the bright flame is completely gone
+  const cutY = Math.round(h * 0.42);
+  ctx.drawImage(src, 0, cutY, w, h - cutY, 0, cutY, w, h - cutY);
+  // Cool dark unlit iron tint over the bowl
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.fillStyle = 'rgba(26, 28, 46, 0.56)';
+  ctx.fillRect(0, cutY, w, h - cutY);
+  ctx.globalCompositeOperation = 'source-over';
+  // Draw dark unlit charcoal & ash heap inside the bowl rim
+  drawEllipsePx(ctx, w * 0.5, cutY + 1, 5.5, 2.2, '#221c28');
+  drawEllipsePx(ctx, w * 0.5, cutY, 4.2, 1.5, '#3b3342');
+  px(ctx, Math.round(w * 0.5) - 2, cutY, '#594e61');
+  px(ctx, Math.round(w * 0.5) + 1, cutY - 1, '#4c4354');
+  return c;
+}
+
+// Bake a crisp SNES RPG framed head portrait from a loaded character PNG
+function bakeFramedPortrait(img, crop, bgTop, bgBot, accentCol) {
+  const size = 24;
+  const { c, ctx } = makeCanvas(size, size);
+  const grad = ctx.createLinearGradient(0, 0, 0, size);
+  grad.addColorStop(0, bgTop);
+  grad.addColorStop(1, bgBot);
+  ctx.fillStyle = grad;
+  ctx.fillRect(1, 1, size - 2, size - 2);
+
+  // Subtle sunlit halo behind character head
+  ctx.fillStyle = 'rgba(255, 248, 210, 0.16)';
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2 - 1, 9, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Draw crisp pixel-art head crop filling portrait interior
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    img,
+    crop.sx, crop.sy, crop.sw, crop.sh,
+    2, 2, size - 4, size - 4
+  );
+
+  // Classic 16-bit ink & gold portrait frame
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, 0.5, size - 1, size - 1);
+  ctx.fillStyle = accentCol || '#f4d06f';
+  ctx.fillRect(1, 1, 2, 1); ctx.fillRect(1, 1, 1, 2);
+  ctx.fillRect(size - 3, 1, 2, 1); ctx.fillRect(size - 2, 1, 1, 2);
+  ctx.fillRect(1, size - 2, 2, 1); ctx.fillRect(1, size - 3, 1, 2);
+  ctx.fillRect(size - 3, size - 2, 2, 1); ctx.fillRect(size - 2, size - 3, 1, 2);
+  return c;
+}
+
+// ============================================================================
 // MAIN EXPORT: createSpriteBank()
 // ============================================================================
 
@@ -3086,11 +3350,126 @@ export function createSpriteBank() {
   const pickups = bakePickupBank();
   const icons = bakeIconBank();
 
+  // Pre-baked transparent overlays for seamless painterly textures
+  const flowerOverlays = bakeFlowerOverlays();
+  const tallGrassOverlays = bakeTallGrassOverlays();
+  const grassEdgeOverlays = bakeOrganicGrassEdges();
+  const lilyPadOverlays = bakeLilyPadOverlays();
+
+  // --------------------------------------------------------------------------
+  // ASYNC 16-BIT PIXEL-ART ASSET LOADER WITH INSTANT FALLBACK
+  // --------------------------------------------------------------------------
+  const ASSET_KEYS = [
+    // Seamless 128x128 terrain textures
+    'tex_grass', 'tex_dirt', 'tex_water', 'tex_sand', 'tex_lava',
+    'tex_floor_earth', 'tex_floor_water', 'tex_floor_fire', 'tex_floor_sanctum',
+    // Multi-tile landmarks
+    'cottage', 'tree', 'fountain', 'temple_gate', 'waterwheel', 'pillar',
+    // Characters & NPCs
+    'hero', 'npc_elder', 'npc_baker', 'npc_smith',
+    // Regular enemies
+    'enemy_rabite', 'enemy_mushboom', 'enemy_goblin', 'enemy_golem',
+    'enemy_aqua_slime', 'enemy_coral_crab', 'enemy_ember_imp', 'enemy_magma_bat',
+    // All 6 bosses
+    'boss_chicken_king', 'boss_elder_treant', 'boss_iron_beetle',
+    'boss_sea_serpent', 'boss_cerberus', 'boss_mana_beast',
+    // Elemental spirits & props
+    'spirit_ember', 'spirit_aqua', 'spirit_terra',
+    'chest_closed', 'chest_open', 'brazier',
+  ];
+
+  const WHITE_SILHOUETTE_KEYS = new Set([
+    'hero', 'npc_elder', 'npc_baker', 'npc_smith',
+    'enemy_rabite', 'enemy_mushboom', 'enemy_goblin', 'enemy_golem',
+    'enemy_aqua_slime', 'enemy_coral_crab', 'enemy_ember_imp', 'enemy_magma_bat',
+    'boss_chicken_king', 'boss_elder_treant', 'boss_iron_beetle',
+    'boss_sea_serpent', 'boss_cerberus', 'boss_mana_beast',
+    'spirit_ember', 'spirit_aqua', 'spirit_terra',
+  ]);
+
+  const PORTRAIT_SPECS = {
+    hero: { id: 'hero_portrait', crop: { sx: 1, sy: 0, sw: 15, sh: 15 }, top: '#27594f', bot: '#14262b', accent: '#f4d06f' },
+    npc_elder: { id: 'elder_portrait', crop: { sx: 5, sy: 0, sw: 16, sh: 16 }, top: '#2a5c3c', bot: '#152b22', accent: '#7ce055' },
+    npc_baker: { id: 'baker_portrait', crop: { sx: 0, sy: 0, sw: 16, sh: 16 }, top: '#6e492c', bot: '#2e1d16', accent: '#ffd866' },
+    npc_smith: { id: 'smith_portrait', crop: { sx: 2, sy: 0, sw: 16, sh: 16 }, top: '#5e2e26', bot: '#24141c', accent: '#ff9642' },
+  };
+
+  const imgMap = Object.create(null);
+  const whiteMap = Object.create(null);
+  const cyanMap = Object.create(null);
+  const tiledMap = Object.create(null);
+  const portraitsMap = Object.create(null);
+  let brazierOffCanvas = null;
+
+  let loadedCount = 0;
+  let settledCount = 0;
+  const totalAssets = ASSET_KEYS.length;
+
+  if (typeof Image !== 'undefined') {
+    for (const key of ASSET_KEYS) {
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => {
+        if (im.naturalWidth > 0 && im.naturalHeight > 0) {
+          imgMap[key] = im;
+          loadedCount++;
+          if (typeof document !== 'undefined') {
+            if (WHITE_SILHOUETTE_KEYS.has(key)) {
+              whiteMap[key] = bakeTintedSilhouette(im, '#fff9f0');
+            }
+            if (key === 'hero') {
+              cyanMap.hero = bakeTintedSilhouette(im, '#7cf4ff');
+            }
+            if (key === 'tex_water' || key === 'tex_lava') {
+              tiledMap[key] = bakeTiled256(im);
+            }
+            if (key === 'brazier') {
+              brazierOffCanvas = bakeUnlitBrazier(im);
+            }
+            const pSpec = PORTRAIT_SPECS[key];
+            if (pSpec) {
+              portraitsMap[pSpec.id] = bakeFramedPortrait(im, pSpec.crop, pSpec.top, pSpec.bot, pSpec.accent);
+            }
+          }
+        }
+        settledCount++;
+      };
+      im.onerror = () => {
+        settledCount++;
+      };
+      im.src = `./assets/${key}.png`;
+    }
+  }
+
+  function isReady() {
+    if (typeof Image === 'undefined') return true;
+    return settledCount >= totalAssets && loadedCount > 0;
+  }
+
+  function isAssetLoaded(key) {
+    return !!imgMap[key];
+  }
+
   function dirToAngle(dir) {
     if (dir === 'right') return 0;
     if (dir === 'down') return Math.PI * 0.5;
     if (dir === 'left') return Math.PI;
     return -Math.PI * 0.5;
+  }
+
+  function drawSeamless128(ctx, tex, x, y, gx, gy) {
+    const sx = (gx & 7) * 16;
+    const sy = (gy & 7) * 16;
+    ctx.drawImage(tex, sx, sy, 16, 16, x, y, 16, 16);
+  }
+
+  function getThemeFloorTex(theme) {
+    if (theme === 'earth') return imgMap.tex_floor_earth || null;
+    if (theme === 'water') return imgMap.tex_floor_water || null;
+    if (theme === 'fire') return imgMap.tex_floor_fire || null;
+    if (theme === 'sanctum') return imgMap.tex_floor_sanctum || null;
+    if (theme === 'rush') return imgMap.tex_floor_earth || null;
+    return null;
   }
 
   // --------------------------------------------------------------------------
@@ -3110,6 +3489,7 @@ export function createSpriteBank() {
     const v8 = hashSeed & 7;
     const v4 = hashSeed & 3;
     const v2 = hashSeed & 1;
+    const usesLandmarks = !!(map && map._usesLandmarks);
 
     const rows = map && map.tiles ? map.tiles : null;
     const tileAt = (cx, cy, fb) => {
@@ -3123,19 +3503,61 @@ export function createSpriteBank() {
     const isWaterLike = (t) =>
       t === T.WATER || t === T.BRIDGE || t === T.CRYSTAL_BRIDGE_OFF || t === T.CRYSTAL_BRIDGE_ON;
     const isTallCaster = (t) =>
-      t === T.HOUSE_WALL || t === T.CLIFF || t === T.STONE_WALL || t === T.GATE_CLOSED || t === T.PILLAR;
+      usesLandmarks
+        ? (t === T.CLIFF || t === T.STONE_WALL || t === T.GATE_CLOSED)
+        : (t === T.HOUSE_WALL || t === T.CLIFF || t === T.STONE_WALL || t === T.GATE_CLOSED || t === T.PILLAR);
+
+    const drawGrassGround = () => {
+      if (imgMap.tex_grass) {
+        drawSeamless128(ctx, imgMap.tex_grass, x, y, gx, gy);
+      } else {
+        ctx.drawImage(sh.grass[v8], x, y);
+      }
+    };
+
+    const drawCastShadowIfNeeded = () => {
+      if (
+        rows &&
+        (tileId === T.GRASS || tileId === T.GRASS_FLOWER || tileId === T.GRASS_TALL ||
+         tileId === T.PATH || tileId === T.STONE_FLOOR || tileId === T.SANCTUM_FLOOR ||
+         tileId === T.RUNE_FLOOR)
+      ) {
+        if (isTallCaster(tileAt(gx, gy - 1, -1))) {
+          ctx.fillStyle = 'rgba(24, 20, 37, 0.24)';
+          ctx.fillRect(x, y, 16, 2);
+          ctx.fillStyle = 'rgba(24, 20, 37, 0.11)';
+          ctx.fillRect(x, y + 2, 16, 2);
+        }
+      }
+    };
 
     let img = null;
     switch (tileId) {
-      case T.GRASS:
-        img = sh.grass[v8];
-        break;
-      case T.GRASS_FLOWER:
-        img = sh.grassFlower[v4][f2];
-        break;
-      case T.GRASS_TALL:
-        img = sh.grassTall[v4][f2];
-        break;
+      case T.GRASS: {
+        drawGrassGround();
+        drawCastShadowIfNeeded();
+        return;
+      }
+      case T.GRASS_FLOWER: {
+        if (imgMap.tex_grass) {
+          drawSeamless128(ctx, imgMap.tex_grass, x, y, gx, gy);
+          ctx.drawImage(flowerOverlays[v4][f2], x, y);
+        } else {
+          ctx.drawImage(sh.grassFlower[v4][f2], x, y);
+        }
+        drawCastShadowIfNeeded();
+        return;
+      }
+      case T.GRASS_TALL: {
+        if (imgMap.tex_grass) {
+          drawSeamless128(ctx, imgMap.tex_grass, x, y, gx, gy);
+          ctx.drawImage(tallGrassOverlays[v4][f2], x, y);
+        } else {
+          ctx.drawImage(sh.grassTall[v4][f2], x, y);
+        }
+        drawCastShadowIfNeeded();
+        return;
+      }
       case T.PATH: {
         let m = 0;
         if (rows) {
@@ -3144,8 +3566,23 @@ export function createSpriteBank() {
           if (isGrassLike(tileAt(gx, gy + 1, -1))) m |= 4;
           if (isGrassLike(tileAt(gx - 1, gy, -1))) m |= 8;
         }
-        img = sh.path[m][v2];
-        break;
+        if (imgMap.tex_dirt) {
+          drawSeamless128(ctx, imgMap.tex_dirt, x, y, gx, gy);
+          if (m !== 0) {
+            ctx.drawImage(grassEdgeOverlays.edges[m][v2], x, y);
+          }
+          // Soft diagonal corner tufts where curving roads kiss meadow corners
+          if (rows) {
+            if (!(m & 1) && !(m & 8) && isGrassLike(tileAt(gx - 1, gy - 1, -1))) ctx.drawImage(grassEdgeOverlays.corners.nw, x, y);
+            if (!(m & 1) && !(m & 2) && isGrassLike(tileAt(gx + 1, gy - 1, -1))) ctx.drawImage(grassEdgeOverlays.corners.ne, x, y);
+            if (!(m & 4) && !(m & 8) && isGrassLike(tileAt(gx - 1, gy + 1, -1))) ctx.drawImage(grassEdgeOverlays.corners.sw, x, y);
+            if (!(m & 4) && !(m & 2) && isGrassLike(tileAt(gx + 1, gy + 1, -1))) ctx.drawImage(grassEdgeOverlays.corners.se, x, y);
+          }
+        } else {
+          ctx.drawImage(sh.path[m][v2], x, y);
+        }
+        drawCastShadowIfNeeded();
+        return;
       }
       case T.SAND: {
         let m = 0;
@@ -3155,7 +3592,12 @@ export function createSpriteBank() {
           if (isGrassLike(tileAt(gx, gy + 1, -1))) m |= 4;
           if (isGrassLike(tileAt(gx - 1, gy, -1))) m |= 8;
         }
-        ctx.drawImage(sh.sand[m][v2], x, y);
+        if (imgMap.tex_sand) {
+          drawSeamless128(ctx, imgMap.tex_sand, x, y, gx, gy);
+          if (m !== 0) ctx.drawImage(grassEdgeOverlays.edges[m][v2], x, y);
+        } else {
+          ctx.drawImage(sh.sand[m][v2], x, y);
+        }
         // Soft damp golden wet-sand strip where bordering river water
         if (rows) {
           ctx.fillStyle = 'rgba(155, 118, 66, 0.36)';
@@ -3171,13 +3613,27 @@ export function createSpriteBank() {
         const eL = rows ? !isWaterLike(tileAt(gx + 1, gy, T.WATER)) : false;
         const sL = rows ? !isWaterLike(tileAt(gx, gy + 1, T.WATER)) : false;
         const wL = rows ? !isWaterLike(tileAt(gx - 1, gy, T.WATER)) : false;
-        let style = 0;
-        if (!nL && !eL && !sL && !wL) {
-          const h = hash2(gx, gy);
-          if (h < 0.085) style = 2; // emerald lily pad + pink lotus
-          else if (h < 0.30) style = 1; // smooth river pebbles
+        const h = hash2(gx, gy);
+        if (tiledMap.tex_water) {
+          const nowMs = typeof performance !== 'undefined' ? performance.now() : af * 83.33;
+          const scrollX = Math.floor(nowMs * 0.0085) & 127;
+          const scrollY = Math.floor(nowMs * 0.0032) & 127;
+          const sx = ((gx * 16) + scrollX) & 127;
+          const sy = ((gy * 16) + scrollY) & 127;
+          ctx.drawImage(tiledMap.tex_water, sx, sy, 16, 16, x, y, 16, 16);
+          // Occasional floating emerald lily pad & pink lotus in calm open water
+          if (!nL && !eL && !sL && !wL && h < 0.085) {
+            ctx.drawImage(lilyPadOverlays[f4], x, y);
+          }
+        } else {
+          let style = 0;
+          if (!nL && !eL && !sL && !wL) {
+            if (h < 0.085) style = 2;
+            else if (h < 0.30) style = 1;
+          }
+          ctx.drawImage(sh.water[style][f4], x, y);
         }
-        ctx.drawImage(sh.water[style][f4], x, y);
+        // Recessed lush grassy/rocky riverbanks & animated white shoreline foam
         if (nL) ctx.drawImage(sh.waterEdges.n[f4], x, y);
         if (sL) ctx.drawImage(sh.waterEdges.s[f4], x, y);
         if (wL) ctx.drawImage(sh.waterEdges.w[f4], x, y);
@@ -3197,6 +3653,16 @@ export function createSpriteBank() {
         break;
       }
       case T.TREE: {
+        if (usesLandmarks && imgMap.tree) {
+          // Lush meadow ground base underneath multi-tile 56x56 Secret of Mana oak landmarks
+          drawGrassGround();
+          // Subtle dappled woodland shade on interior forest tiles
+          if (rows && tileAt(gx, gy - 1, -1) === T.TREE) {
+            ctx.fillStyle = 'rgba(18, 56, 38, 0.24)';
+            ctx.fillRect(x, y, 16, 16);
+          }
+          return;
+        }
         let m = 0;
         if (rows) {
           if (tileAt(gx, gy - 1, T.TREE) === T.TREE) m |= 1;
@@ -3219,6 +3685,11 @@ export function createSpriteBank() {
       }
       case T.HOUSE_ROOF:
       case T.HOUSE_WALL: {
+        if (usesLandmarks && imgMap.cottage) {
+          // Seamless grass base under multi-tile 84x76 Secret of Mana cottage landmarks
+          drawGrassGround();
+          return;
+        }
         let col = 1;
         if (rows) {
           let left = 0;
@@ -3239,6 +3710,22 @@ export function createSpriteBank() {
         break;
       }
       case T.SPRING: {
+        if (usesLandmarks && imgMap.fountain) {
+          // Blend ground naturally with surrounding village plaza path or meadow grass
+          let pathNeighbors = 0;
+          if (rows) {
+            if (tileAt(gx, gy - 1, -1) === T.PATH || tileAt(gx, gy - 2, -1) === T.PATH) pathNeighbors++;
+            if (tileAt(gx, gy + 1, -1) === T.PATH || tileAt(gx, gy + 2, -1) === T.PATH) pathNeighbors++;
+            if (tileAt(gx - 1, gy, -1) === T.PATH || tileAt(gx - 2, gy, -1) === T.PATH) pathNeighbors++;
+            if (tileAt(gx + 1, gy, -1) === T.PATH || tileAt(gx + 2, gy, -1) === T.PATH) pathNeighbors++;
+          }
+          if (pathNeighbors >= 2 && imgMap.tex_dirt) {
+            drawSeamless128(ctx, imgMap.tex_dirt, x, y, gx, gy);
+          } else {
+            drawGrassGround();
+          }
+          return;
+        }
         if (rows) {
           const hasN = tileAt(gx, gy - 1, -1) === T.SPRING;
           const hasS = tileAt(gx, gy + 1, -1) === T.SPRING;
@@ -3267,9 +3754,20 @@ export function createSpriteBank() {
         img = sh.altar[f4];
         break;
       }
-      case T.STONE_FLOOR:
-        img = th.stoneFloor[v4];
-        break;
+      case T.STONE_FLOOR: {
+        const fTex = getThemeFloorTex(theme);
+        if (fTex) {
+          drawSeamless128(ctx, fTex, x, y, gx, gy);
+          if (theme === 'rush') {
+            ctx.fillStyle = 'rgba(244, 198, 108, 0.14)';
+            ctx.fillRect(x, y, 16, 16);
+          }
+        } else {
+          ctx.drawImage(th.stoneFloor[v4], x, y);
+        }
+        drawCastShadowIfNeeded();
+        return;
+      }
       case T.STONE_WALL: {
         if (rows && tileAt(gx, gy + 1, T.STONE_WALL) === T.STONE_WALL) {
           let m = 0;
@@ -3289,7 +3787,20 @@ export function createSpriteBank() {
         break;
       }
       case T.LAVA: {
-        ctx.drawImage(sh.lava[f4], x, y);
+        if (tiledMap.tex_lava) {
+          const nowMs = typeof performance !== 'undefined' ? performance.now() : af * 83.33;
+          const scrollX = Math.floor(nowMs * 0.0042) & 127;
+          const scrollY = Math.floor(nowMs * 0.0021) & 127;
+          const sx = ((gx * 16) + scrollX) & 127;
+          const sy = ((gy * 16) + scrollY) & 127;
+          ctx.drawImage(tiledMap.tex_lava, sx, sy, 16, 16, x, y, 16, 16);
+          // Subtle pulsing incandescent heat shimmer
+          const pulse = 0.05 + 0.05 * Math.sin(nowMs * 0.004 + gx * 0.7 + gy * 0.5);
+          ctx.fillStyle = `rgba(255, 160, 40, ${pulse.toFixed(3)})`;
+          ctx.fillRect(x, y, 16, 16);
+        } else {
+          ctx.drawImage(sh.lava[f4], x, y);
+        }
         if (rows) {
           const isLava = (t) => t === T.LAVA || t === T.CRYSTAL_BRIDGE_OFF;
           ctx.fillStyle = '#2d1c26';
@@ -3305,46 +3816,333 @@ export function createSpriteBank() {
       case T.RUNE_FLOOR: img = th.runeFloor[f4]; break;
       case T.CRYSTAL_BRIDGE_OFF: img = th.crystalBridgeOff[f4]; break;
       case T.CRYSTAL_BRIDGE_ON: img = sh.crystalBridgeOn[f4]; break;
-      case T.PORTAL_EARTH: img = sh.portalEarth[f4]; break;
-      case T.PORTAL_WATER: img = sh.portalWater[f4]; break;
-      case T.PORTAL_FIRE: img = sh.portalFire[f4]; break;
+      case T.PORTAL_EARTH:
+      case T.PORTAL_WATER:
+      case T.PORTAL_FIRE: {
+        if (usesLandmarks && theme === 'overworld' && imgMap.temple_gate) {
+          // Ground base under grand temple_gate.png landmark + subtle elemental threshold glow
+          if (imgMap.tex_dirt) drawSeamless128(ctx, imgMap.tex_dirt, x, y, gx, gy);
+          else drawGrassGround();
+          const pCol = tileId === T.PORTAL_EARTH
+            ? 'rgba(110, 238, 100, 0.22)'
+            : tileId === T.PORTAL_WATER
+              ? 'rgba(80, 224, 248, 0.24)'
+              : 'rgba(255, 105, 40, 0.24)';
+          ctx.fillStyle = pCol;
+          ctx.fillRect(x + 1, y + 2, 14, 12);
+          return;
+        }
+        img = tileId === T.PORTAL_EARTH
+          ? sh.portalEarth[f4]
+          : tileId === T.PORTAL_WATER
+            ? sh.portalWater[f4]
+            : sh.portalFire[f4];
+        break;
+      }
       case T.PORTAL_EXIT: img = sh.portalExit[f4]; break;
       case T.SIGN: img = sh.sign; break;
-      case T.PILLAR: img = th.pillar; break;
-      case T.SANCTUM_FLOOR: img = sh.sanctumFloor[f4]; break;
+      case T.PILLAR: {
+        if (usesLandmarks && imgMap.pillar) {
+          const fTex = getThemeFloorTex(theme);
+          if (fTex) drawSeamless128(ctx, fTex, x, y, gx, gy);
+          else if (theme === 'overworld') drawGrassGround();
+          else ctx.drawImage(th.stoneFloor[v4], x, y);
+          return;
+        }
+        img = th.pillar;
+        break;
+      }
+      case T.SANCTUM_FLOOR: {
+        if (imgMap.tex_floor_sanctum) {
+          drawSeamless128(ctx, imgMap.tex_floor_sanctum, x, y, gx, gy);
+          // Delicate twinkling astral stardust on sanctum marble
+          if (((gx * 13 + gy * 7 + f4) & 15) === 0) {
+            ctx.fillStyle = 'rgba(210, 250, 255, 0.72)';
+            ctx.fillRect(x + 4 + (v4 * 2), y + 4 + ((hashSeed >> 2) & 7), 1, 1);
+          }
+        } else {
+          ctx.drawImage(sh.sanctumFloor[f4], x, y);
+        }
+        drawCastShadowIfNeeded();
+        return;
+      }
       case T.SANCTUM_VOID: img = sh.sanctumVoid[v4][f4]; break;
       default: img = sh.grass[0]; break;
     }
 
     ctx.drawImage(img, x, y);
+    drawCastShadowIfNeeded();
+  }
 
-    // Subtle 3D SNES ambient-occlusion cast shadow along south foot of walls, cottages, cliffs & pillars
-    if (
-      rows &&
-      (tileId === T.GRASS || tileId === T.GRASS_FLOWER || tileId === T.GRASS_TALL ||
-       tileId === T.PATH || tileId === T.STONE_FLOOR || tileId === T.SANCTUM_FLOOR ||
-       tileId === T.RUNE_FLOOR)
-    ) {
-      if (isTallCaster(tileAt(gx, gy - 1, -1))) {
-        ctx.fillStyle = 'rgba(24, 20, 37, 0.24)';
-        ctx.fillRect(x, y, 16, 2);
-        ctx.fillStyle = 'rgba(24, 20, 37, 0.11)';
-        ctx.fillRect(x, y + 2, 16, 2);
+  // --------------------------------------------------------------------------
+  // 1B. NEW: drawLandmark(ctx, lm, time) — Multi-Tile Secret of Mana Landmarks
+  // --------------------------------------------------------------------------
+  function drawLandmark(ctx, lm, time = 0) {
+    if (!lm) return;
+    const x = Math.round(lm.x);
+    const y = Math.round(lm.y);
+    const kind = lm.kind;
+
+    if (kind === 'cottage') {
+      const img = imgMap.cottage;
+      // Soft grounding oval shadow under cottage foundation
+      drawShadow(ctx, x, y - 2, 41, 9, 0.30);
+      if (img) {
+        const dx = Math.round(x - img.width / 2);
+        const dy = Math.round(y - img.height);
+        ctx.drawImage(img, dx, dy);
+        // Warm cozy amber window glow pulse (gables, dormer, flower-box parlor windows)
+        const pulse = 0.14 + Math.sin(time * 2.5 + x * 0.06) * 0.06;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const windows = [
+          [dx + 22, dy + 39, 8],
+          [dx + 56, dy + 34, 8],
+          [dx + 56, dy + 56, 11],
+          [dx + 11, dy + 59, 6],
+          [dx + 34, dy + 59, 6],
+        ];
+        for (const [wx, wy, wr] of windows) {
+          const grad = ctx.createRadialGradient(wx, wy, 1, wx, wy, wr);
+          grad.addColorStop(0, `rgba(255, 224, 120, ${(pulse * 1.45).toFixed(3)})`);
+          grad.addColorStop(0.55, `rgba(255, 168, 64, ${(pulse * 0.7).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(255, 140, 40, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(wx, wy, wr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else {
+        // Fallback cottage silhouette while image loads
+        ctx.fillStyle = '#c85838';
+        ctx.fillRect(x - 30, y - 46, 60, 26);
+        ctx.fillStyle = '#e8d7b2';
+        ctx.fillRect(x - 28, y - 20, 56, 20);
+      }
+      return;
+    }
+
+    if (kind === 'tree') {
+      const img = imgMap.tree;
+      const h1 = hash2(x, y);
+      const h2 = hash2(y + 17, x + 31);
+      const scale = 0.92 + h1 * 0.16; // organic 0.92..1.08 Secret of Mana forest variety
+      const flip = h2 > 0.5 ? -1 : 1;
+      const sway = Math.sin(time * 1.4 + lm.x * 0.05) * 0.6;
+
+      // Soft teal-emerald dappled oval canopy shadow on meadow floor
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 52, 42, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(x, y - 2, 22 * scale, 7.5 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(24, 78, 54, 0.18)';
+      ctx.beginPath();
+      ctx.ellipse(x + 2, y - 3, 15 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (img) {
+        ctx.save();
+        ctx.translate(x, y);
+        // Shear gently so roots stay planted while lush crown breathes in the wind!
+        ctx.transform(flip * scale, 0, (sway / img.height) * flip, scale, 0, 0);
+        ctx.drawImage(img, -Math.round(img.width / 2), -img.height);
+        ctx.restore();
+      } else {
+        ctx.drawImage(tiles.shared.tree[0][0], x - 8, y - 16);
+      }
+      return;
+    }
+
+    if (kind === 'fountain') {
+      const img = imgMap.fountain;
+      // Anchor slightly above lm.y so 48x34 fountain centers over 2x2 T.SPRING when lm.y = centerY + 12
+      const cy = y - 12;
+      const pulse = 0.85 + Math.sin(time * 3.4) * 0.15;
+
+      // Glowing turquoise Mana healing aura under & around fountain
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const grad = ctx.createRadialGradient(x, cy, 4, x, cy, 30 * pulse);
+      grad.addColorStop(0, 'rgba(120, 252, 255, 0.34)');
+      grad.addColorStop(0.55, 'rgba(40, 200, 228, 0.18)');
+      grad.addColorStop(1, 'rgba(40, 180, 220, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(x, cy + 2, 30 * pulse, 21 * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      drawShadow(ctx, x, cy + 12, 23, 8, 0.28);
+
+      if (img) {
+        const dx = Math.round(x - img.width / 2);
+        const dy = Math.round(cy - img.height / 2);
+        ctx.drawImage(img, dx, dy);
+
+        // Animated sparkling water-ring highlight & center spout glints
+        const rPhase = (time * 0.9) % 1;
+        ctx.save();
+        ctx.strokeStyle = `rgba(215, 255, 255, ${(0.68 * (1 - rPhase)).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(x, cy - 3, 5 + rPhase * 11, 2.2 + rPhase * 4.8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Secondary staggered ripple
+        const rPhase2 = (rPhase + 0.5) % 1;
+        ctx.strokeStyle = `rgba(140, 248, 255, ${(0.52 * (1 - rPhase2)).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(x, cy - 3, 4 + rPhase2 * 10, 1.8 + rPhase2 * 4.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Sparkling water-spout droplets at crown
+        const spoutBob = Math.sin(time * 9) * 1.2;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(Math.round(x - 1), Math.round(cy - 10 + spoutBob), 2, 2);
+        for (let i = 0; i < 4; i++) {
+          const ang = time * 2.6 + i * (Math.PI * 0.5);
+          const sx = Math.round(x + Math.cos(ang) * 10);
+          const sy = Math.round(cy - 3 + Math.sin(ang) * 4.2);
+          ctx.fillStyle = (i & 1) ? '#ffffff' : '#9efbff';
+          ctx.fillRect(sx, sy, 1, 1);
+        }
+        ctx.restore();
+      } else {
+        ctx.drawImage(tiles.shared.spring32[Math.floor(time * 4) & 3], x - 16, cy - 16);
+      }
+      return;
+    }
+
+    if (kind === 'temple_gate') {
+      const img = imgMap.temple_gate;
+      const el = lm.element || 'earth';
+      const elCols = el === 'water'
+        ? { c0: 'rgba(195, 255, 255, 0.72)', c1: 'rgba(56, 195, 245, 0.42)', c2: 'rgba(30, 110, 220, 0)', mote: '#b8ffff', rune: 'rgba(110, 240, 255, 0.48)' }
+        : el === 'fire'
+          ? { c0: 'rgba(255, 232, 130, 0.76)', c1: 'rgba(255, 96, 36, 0.44)', c2: 'rgba(210, 32, 24, 0)', mote: '#ffd866', rune: 'rgba(255, 130, 50, 0.52)' }
+          : { c0: 'rgba(210, 255, 145, 0.70)', c1: 'rgba(72, 210, 96, 0.42)', c2: 'rgba(42, 165, 72, 0)', mote: '#f4d06f', rune: 'rgba(165, 245, 100, 0.48)' };
+
+      drawShadow(ctx, x, y - 1, 35, 7, 0.34);
+
+      if (img) {
+        const dx = Math.round(x - img.width / 2);
+        const dy = Math.round(y - img.height);
+        ctx.drawImage(img, dx, dy);
+
+        // Luminous elemental portal glow inside the carved stone archway!
+        const pulse = 0.85 + Math.sin(time * 3.8 + x * 0.04) * 0.15;
+        const ax = x;
+        const ay = y - 17;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const grad = ctx.createRadialGradient(ax, ay, 2, ax, ay, 14 * pulse);
+        grad.addColorStop(0, elCols.c0);
+        grad.addColorStop(0.55, elCols.c1);
+        grad.addColorStop(1, elCols.c2);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(ax, ay, 9.5 * pulse, 12.5 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle glowing ancient runes across the lintel
+        ctx.fillStyle = elCols.rune;
+        ctx.fillRect(dx + 22, dy + 15, 27, 5);
+
+        // Rising tiny elemental portal motes inside the archway
+        for (let i = 0; i < 4; i++) {
+          const p = (time * 0.7 + i * 0.25) % 1;
+          const mx = Math.round(ax + Math.sin(time * 3 + i * 2.1) * 5);
+          const my = Math.round(y - 6 - p * 20);
+          ctx.globalAlpha = Math.sin(p * Math.PI) * 0.85;
+          ctx.fillStyle = i % 2 === 0 ? '#ffffff' : elCols.mote;
+          ctx.fillRect(mx, my, 2, 2);
+        }
+        ctx.restore();
+      }
+      return;
+    }
+
+    if (kind === 'waterwheel') {
+      const img = imgMap.waterwheel;
+      const turnBob = Math.sin(time * 6.5) * 0.55;
+      drawShadow(ctx, x, y - 2, 16, 5, 0.28);
+      if (img) {
+        const dx = Math.round(x - img.width / 2);
+        const dy = Math.round(y - img.height + turnBob);
+        ctx.drawImage(img, dx, dy);
+
+        // Animated splashing white & cyan water droplets + river foam at base!
+        ctx.save();
+        for (let i = 0; i < 6; i++) {
+          const p = (time * 1.65 + i * 0.17) % 1;
+          const dropX = Math.round(dx + 5 + Math.sin(i * 2.3) * 3.5);
+          const dropY = Math.round(dy + 13 + p * 25);
+          ctx.fillStyle = (i & 1) ? '#ffffff' : '#8cf4ff';
+          ctx.globalAlpha = Math.sin(p * Math.PI) * 0.92;
+          ctx.fillRect(dropX, dropY, 2, 2);
+        }
+        // Churning foam splash arcs at wheel bottom
+        ctx.globalAlpha = 0.75;
+        for (let i = 0; i < 5; i++) {
+          const sp = (time * 2.8 + i * 0.22) % 1;
+          const fx = Math.round(x - 10 + i * 4.5 + Math.sin(time * 5 + i) * 1.5);
+          const fy = Math.round(y - 2 - Math.sin(sp * Math.PI) * 4);
+          ctx.fillStyle = sp < 0.5 ? '#ebffff' : '#6ceaf5';
+          ctx.fillRect(fx, fy, 2, 1);
+        }
+        ctx.restore();
+      }
+      return;
+    }
+
+    if (kind === 'pillar') {
+      const img = imgMap.pillar;
+      drawShadow(ctx, x, y - 2, 10, 4, 0.36);
+      if (img) {
+        ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height));
+      } else {
+        ctx.drawImage(tiles.themed.earth.pillar, x - 8, y - 16);
       }
     }
   }
 
   // --------------------------------------------------------------------------
-  // 2. drawHero(ctx, player, time)
+  // 2. drawHero(ctx, player, time) & drawSpiritSummon(ctx, summon, time)
   // --------------------------------------------------------------------------
   function drawSpiritOrb(ctx, sx, sy, kind, time) {
-    const pulse = 1 + Math.sin(time * 9) * 0.15;
-    ctx.save();
-    if (kind === 'ember') {
-      ctx.fillStyle = 'rgba(255, 110, 40, 0.35)';
+    const pulse = 1 + Math.sin(time * 9) * 0.14;
+    const spImg = imgMap['spirit_' + kind];
+    const glowCol = kind === 'ember'
+      ? 'rgba(255, 110, 40, 0.36)'
+      : kind === 'aqua'
+        ? 'rgba(92, 225, 230, 0.38)'
+        : 'rgba(110, 225, 85, 0.34)';
+
+    if (spImg) {
+      const floatY = Math.sin(time * 6.5 + (kind === 'aqua' ? 2.1 : kind === 'terra' ? 4.2 : 0)) * 1.4;
+      const dh = 13;
+      const dw = Math.max(9, Math.round((spImg.width / spImg.height) * dh));
+      ctx.save();
+      ctx.fillStyle = glowCol;
       ctx.beginPath();
-      ctx.arc(sx, sy, 4.5 * pulse, 0, Math.PI * 2);
+      ctx.arc(sx, sy + floatY, 6.5 * pulse, 0, Math.PI * 2);
       ctx.fill();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(spImg, Math.round(sx - dw / 2), Math.round(sy - dh / 2 + floatY), dw, dh);
+      ctx.restore();
+      return;
+    }
+
+    // Procedural fallback orb before spirit PNG finishes loading
+    ctx.save();
+    ctx.fillStyle = glowCol;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4.5 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    if (kind === 'ember') {
       ctx.fillStyle = '#ff6024';
       ctx.fillRect(Math.round(sx - 2), Math.round(sy - 2), 4, 4);
       ctx.fillStyle = '#fff080';
@@ -3352,10 +4150,6 @@ export function createSpriteBank() {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(Math.round(sx), Math.round(sy - 2), 1, 1);
     } else if (kind === 'aqua') {
-      ctx.fillStyle = 'rgba(92, 225, 230, 0.38)';
-      ctx.beginPath();
-      ctx.arc(sx, sy, 4.5 * pulse, 0, Math.PI * 2);
-      ctx.fill();
       ctx.fillStyle = '#28a8c4';
       ctx.fillRect(Math.round(sx - 2), Math.round(sy - 2), 4, 4);
       ctx.fillStyle = '#9efbff';
@@ -3363,10 +4157,6 @@ export function createSpriteBank() {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(Math.round(sx - 1), Math.round(sy - 2), 1, 1);
     } else {
-      ctx.fillStyle = 'rgba(110, 220, 80, 0.35)';
-      ctx.beginPath();
-      ctx.arc(sx, sy, 4.5 * pulse, 0, Math.PI * 2);
-      ctx.fill();
       ctx.fillStyle = '#3ca34b';
       ctx.fillRect(Math.round(sx - 2), Math.round(sy - 2), 4, 4);
       ctx.fillStyle = '#f4d06f';
@@ -3377,158 +4167,278 @@ export function createSpriteBank() {
     ctx.restore();
   }
 
+  // Luminous multi-layer Secret of Mana crescent sword-slash ribbon arc!
+  function drawCrescentSlashRibbon(ctx, cx, cy, rOuter, rInner, aStart, aEnd, fillStyle) {
+    const steps = 14;
+    if (Math.abs(aEnd - aStart) < 0.04) return;
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const a = aStart + (aEnd - aStart) * t;
+      const px0 = cx + Math.cos(a) * rOuter;
+      const py0 = cy + Math.sin(a) * rOuter;
+      if (i === 0) ctx.moveTo(px0, py0);
+      else ctx.lineTo(px0, py0);
+    }
+    for (let i = steps; i >= 0; i--) {
+      const t = i / steps;
+      const a = aStart + (aEnd - aStart) * t;
+      // Taper ribbon gracefully to a sharp razor point at the tail (t = 0)
+      const widthScale = Math.pow(t, 0.65);
+      const ri = rOuter - (rOuter - rInner) * widthScale;
+      ctx.lineTo(cx + Math.cos(a) * ri, cy + Math.sin(a) * ri);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+  }
+
   function drawHero(ctx, player, time = 0) {
     const x = Math.round(player.x);
     const y = Math.round(player.y);
     const dir = hero[player.dir] ? player.dir : 'down';
-
-    // Walk animation frame selection (4-step cycle: 0, 1, 0, 2)
-    let frameIdx = 0;
-    if (player.moving) {
-      const step = Math.floor((player.animTimer || time) * 9) % 4;
-      frameIdx = step === 1 ? 1 : step === 3 ? 2 : 0;
-    }
-    const bob = player.moving ? (frameIdx === 0 ? 0 : -1) : Math.round(Math.sin(time * 3.5) * 0.4);
     const isHurt = (player.hurtTimer || 0) > 0;
-    const sprite = isHurt ? hero.white[dir][frameIdx] : hero[dir][frameIdx];
 
     // Collect unlocked elemental spirits for 3D orbital depth pass
     const spirits = [];
     if (player.unlockedSpirits) {
       const order = ['ember', 'aqua', 'terra'].filter(k => player.unlockedSpirits[k]);
       for (let i = 0; i < order.length; i++) {
-        const ang = time * 2.6 + (i * Math.PI * 2) / order.length;
+        const ang = time * 2.5 + (i * Math.PI * 2) / order.length;
         spirits.push({
           kind: order[i],
-          sx: x + Math.cos(ang) * 14,
-          sy: y - 3 + Math.sin(ang) * 5,
+          sx: x + Math.cos(ang) * 16,
+          sy: y - 7 + Math.sin(ang) * 5.5,
           front: Math.sin(ang) >= 0,
         });
       }
     }
 
     // Ground shadow
-    drawShadow(ctx, x, y + 6, 6.5, 2.8, 0.36);
+    drawShadow(ctx, x, y + 7, 7.5, 3, 0.36);
 
     // Back orbiting spirits
     for (const sp of spirits) if (!sp.front) drawSpiritOrb(ctx, sp.sx, sp.sy, sp.kind, time);
 
-    // Charge Aura (0..200: subtle buildup -> Lv1 Gold -> Lv2 Cyan-White!)
+    // Charge Aura (0..200: subtle buildup -> Lv1 Radiant Gold -> Lv2 Cyan-Rainbow Orbiting Aura!)
     const charge = player.charge || 0;
     if (charge >= 12 || player.charging) {
       ctx.save();
-      const pulse = 0.85 + Math.sin(time * 16) * 0.15;
+      const pulse = 0.86 + Math.sin(time * 16) * 0.14;
       if (charge >= 200) {
-        // Lv2 Transcendent Cyan-White Mana Aura
-        ctx.fillStyle = `rgba(92, 225, 230, ${0.28 * pulse})`;
+        // Lv2 Transcendent Radiant Cyan-Rainbow Mana Aura
+        ctx.globalCompositeOperation = 'lighter';
+        const hue = Math.floor((time * 220) % 360);
+        const grad = ctx.createRadialGradient(x, y - 4, 2, x, y - 4, 20 * pulse);
+        grad.addColorStop(0, 'rgba(220, 255, 255, 0.42)');
+        grad.addColorStop(0.55, `hsla(${hue}, 95%, 68%, 0.32)`);
+        grad.addColorStop(1, 'rgba(92, 225, 230, 0)');
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(x, y, 15 * pulse, 0, Math.PI * 2);
+        ctx.arc(x, y - 4, 20 * pulse, 0, Math.PI * 2);
         ctx.fill();
+
+        // Twin orbiting prismatic rings at feet
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.ellipse(x, y + 5, 13 * pulse, 5.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 6, 15 * pulse, 6, 0, 0, Math.PI * 2);
         ctx.stroke();
-        // Rising cyan-white sparkles
-        for (let i = 0; i < 4; i++) {
-          const a = time * 7 + i * 1.57;
-          const sx = Math.round(x + Math.cos(a) * 11);
-          const sy = Math.round(y + 4 - ((time * 28 + i * 6) % 18));
-          ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#8cf4ff';
+        ctx.strokeStyle = `hsl(${(hue + 140) % 360}, 95%, 72%)`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 6, 12.5 * pulse, 4.8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Orbiting rainbow-cyan sparkles
+        const colors = ['#ffffff', '#8cf4ff', '#ffd84d', '#ff90f0'];
+        for (let i = 0; i < 6; i++) {
+          const a = time * 8 + i * (Math.PI / 3);
+          const sx = Math.round(x + Math.cos(a) * 14);
+          const sy = Math.round(y + 4 - ((time * 30 + i * 5) % 24));
+          ctx.fillStyle = colors[i % colors.length];
           ctx.fillRect(sx, sy, 2, 2);
         }
       } else if (charge >= 100) {
-        // Lv1 Radiant Gold Aura
-        ctx.fillStyle = `rgba(255, 216, 77, ${0.26 * pulse})`;
+        // Lv1 Radiant Golden Aura
+        ctx.globalCompositeOperation = 'lighter';
+        const grad = ctx.createRadialGradient(x, y - 4, 2, x, y - 4, 16 * pulse);
+        grad.addColorStop(0, 'rgba(255, 245, 165, 0.36)');
+        grad.addColorStop(0.6, 'rgba(255, 200, 56, 0.22)');
+        grad.addColorStop(1, 'rgba(255, 180, 30, 0)');
+        ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(x, y, 12.5 * pulse, 0, Math.PI * 2);
+        ctx.arc(x, y - 4, 16 * pulse, 0, Math.PI * 2);
         ctx.fill();
+
         ctx.strokeStyle = '#ffd84d';
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.ellipse(x, y + 5, 10.5 * pulse, 4.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 6, 12 * pulse, 5, 0, 0, Math.PI * 2);
         ctx.stroke();
-        for (let i = 0; i < 3; i++) {
-          const a = time * 5 + i * 2.1;
-          ctx.fillStyle = '#fff6b0';
-          ctx.fillRect(Math.round(x + Math.cos(a) * 9), Math.round(y + 3 - ((time * 20 + i * 5) % 14)), 2, 2);
+        for (let i = 0; i < 4; i++) {
+          const a = time * 6 + i * 1.57;
+          ctx.fillStyle = i % 2 === 0 ? '#fff6b0' : '#ffd84d';
+          ctx.fillRect(Math.round(x + Math.cos(a) * 11), Math.round(y + 4 - ((time * 22 + i * 5) % 18)), 2, 2);
         }
       } else if (charge >= 12) {
         const frac = charge / 100;
-        ctx.strokeStyle = `rgba(255, 230, 120, ${0.35 + frac * 0.4})`;
+        ctx.strokeStyle = `rgba(255, 230, 120, ${(0.35 + frac * 0.4).toFixed(2)})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.ellipse(x, y + 5, 6 + frac * 5, 2.5 + frac * 1.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 6, 6 + frac * 5.5, 2.5 + frac * 2.0, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
     }
 
-    // Dodge roll spin with translucent cyan afterimages
+    const heroImg = imgMap.hero;
     const rolling = (player.rollTimer || 0) > 0;
-    if (rolling) {
-      const rdx = player.rollDx || 0;
-      const rdy = player.rollDy || 0;
-      ctx.save();
-      for (let i = 2; i >= 1; i--) {
-        ctx.globalAlpha = 0.22 * (3 - i);
-        ctx.drawImage(hero.white[dir][0], Math.round(x - rdx * i * 6 - 8), Math.round(y - rdy * i * 6 - 9));
+    const flipX = dir === 'left' ? -1 : 1;
+
+    if (heroImg) {
+      const spr = isHurt && whiteMap.hero ? whiteMap.hero : heroImg;
+      const ghostSpr = cyanMap.hero || whiteMap.hero || heroImg;
+      const walkPhase = (player.animTimer || time) * 13;
+      const bounce = player.moving ? -Math.abs(Math.sin(walkPhase)) * 2.2 : Math.sin(time * 3.5) * 0.45;
+      const lean = player.moving ? Math.sin(walkPhase) * 0.055 * flipX : 0;
+      const squashX = player.moving ? 1 + Math.sin(walkPhase * 2) * 0.04 : 1;
+      const squashY = player.moving ? 1 - Math.sin(walkPhase * 2) * 0.04 : 1 + Math.sin(time * 3.5) * 0.015;
+      const hw = Math.round(heroImg.width / 2);
+      const hh = heroImg.height;
+
+      if (rolling) {
+        const rdx = player.rollDx || 0;
+        const rdy = player.rollDy || 0;
+        ctx.save();
+        // Translucent cyan dodge-roll afterimages
+        for (let i = 3; i >= 1; i--) {
+          ctx.save();
+          ctx.globalAlpha = 0.12 * (4 - i);
+          ctx.translate(Math.round(x - rdx * i * 5.5), Math.round(y - rdy * i * 5.5 - 5));
+          ctx.scale(flipX, 1);
+          ctx.drawImage(ghostSpr, -hw, -Math.round(hh / 2));
+          ctx.restore();
+        }
+        // Spinning hero roll
+        ctx.globalAlpha = 1;
+        ctx.translate(x, y - 5);
+        ctx.rotate(time * 26 * (rdx < 0 ? -1 : 1));
+        ctx.scale(flipX, 1);
+        ctx.drawImage(spr, -hw, -Math.round(hh / 2));
+        ctx.strokeStyle = 'rgba(140, 244, 255, 0.78)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 1.45);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        const blink = (player.invulnTimer || 0) > 0 && !isHurt && (Math.floor(time * 20) % 2 === 0);
+        const shakeX = isHurt ? (Math.floor(time * 50) % 2 === 0 ? -1 : 1) : 0;
+        ctx.save();
+        if (blink) ctx.globalAlpha = 0.42;
+        ctx.translate(x + shakeX, Math.round(y + 8 + bounce));
+        if (lean) ctx.rotate(lean);
+        ctx.scale(flipX * squashX, squashY);
+        ctx.drawImage(spr, -hw, -hh);
+        ctx.restore();
       }
-      ctx.globalAlpha = 1;
-      ctx.translate(x, y - 1);
-      ctx.rotate(time * 26 * (rdx < 0 ? -1 : 1));
-      ctx.drawImage(sprite, -8, -8);
-      ctx.strokeStyle = 'rgba(140, 244, 255, 0.7)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 9, 0, Math.PI * 1.4);
-      ctx.stroke();
-      ctx.restore();
     } else {
-      // Normal hero draw with invulnerability blink
-      const blink = (player.invulnTimer || 0) > 0 && !isHurt && (Math.floor(time * 20) % 2 === 0);
-      ctx.save();
-      if (blink) ctx.globalAlpha = 0.42;
-      const shakeX = isHurt ? (Math.floor(time * 50) % 2 === 0 ? -1 : 1) : 0;
-      ctx.drawImage(sprite, x - 8 + shakeX, y - 9 + bob);
-      ctx.restore();
+      // Procedural 16x16 fallback before hero.png finishes loading
+      let frameIdx = 0;
+      if (player.moving) {
+        const step = Math.floor((player.animTimer || time) * 9) % 4;
+        frameIdx = step === 1 ? 1 : step === 3 ? 2 : 0;
+      }
+      const bob = player.moving ? (frameIdx === 0 ? 0 : -1) : Math.round(Math.sin(time * 3.5) * 0.4);
+      const sprite = isHurt ? hero.white[dir][frameIdx] : hero[dir][frameIdx];
+
+      if (rolling) {
+        const rdx = player.rollDx || 0;
+        const rdy = player.rollDy || 0;
+        ctx.save();
+        for (let i = 2; i >= 1; i--) {
+          ctx.globalAlpha = 0.22 * (3 - i);
+          ctx.drawImage(hero.white[dir][0], Math.round(x - rdx * i * 6 - 8), Math.round(y - rdy * i * 6 - 9));
+        }
+        ctx.globalAlpha = 1;
+        ctx.translate(x, y - 1);
+        ctx.rotate(time * 26 * (rdx < 0 ? -1 : 1));
+        ctx.drawImage(sprite, -8, -8);
+        ctx.strokeStyle = 'rgba(140, 244, 255, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 9, 0, Math.PI * 1.4);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        const blink = (player.invulnTimer || 0) > 0 && !isHurt && (Math.floor(time * 20) % 2 === 0);
+        ctx.save();
+        if (blink) ctx.globalAlpha = 0.42;
+        const shakeX = isHurt ? (Math.floor(time * 50) % 2 === 0 ? -1 : 1) : 0;
+        ctx.drawImage(sprite, x - 8 + shakeX, y - 9 + bob);
+        ctx.restore();
+      }
     }
 
-    // Weapon Attack Visuals (Sword Slash Arc / Boomerang Throw / Golden Egg Launcher)
+    // Weapon Attack Visuals (Luminous Multi-Layer Secret of Mana Crescent Sword-Slash Ribbon / Boomerang / Egg Launcher)
     if ((player.attackTimer || 0) > 0) {
       const dur = Math.max(0.05, player.attackDuration || 0.22);
       const p = Math.max(0, Math.min(1, 1 - player.attackTimer / dur));
       const baseAng = typeof player.attackAngle === 'number' ? player.attackAngle : dirToAngle(dir);
       const lv = player.attackLevel || 0;
+      const pivotY = y - 3;
 
       ctx.save();
       if (player.weapon === 'sword' || !player.weapon) {
         const isSpin = lv >= 2;
-        const arcSpan = isSpin ? Math.PI * 2 : (lv === 1 ? Math.PI * 1.25 : Math.PI * 0.88);
-        const radius = isSpin ? 26 : (lv === 1 ? 22 : 17);
-        const startA = isSpin ? baseAng + p * Math.PI * 2 - 1.6 : baseAng - arcSpan * 0.5;
+        const arcSpan = isSpin ? Math.PI * 2.15 : (lv === 1 ? Math.PI * 1.32 : Math.PI * 0.96);
+        const radius = isSpin ? 30 : (lv === 1 ? 25 : 20);
+        const startA = isSpin ? baseAng + p * Math.PI * 2 - 2.3 : baseAng - arcSpan * 0.52;
         const currA = isSpin ? baseAng + p * Math.PI * 2 : startA + arcSpan * p;
+        const tailA = isSpin ? currA - 2.4 : Math.max(startA, currA - arcSpan * 0.88);
+        const fadeOut = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.22) : 1;
 
-        // Glowing crescent slash trail
-        const trailCol = lv >= 2 ? '#8cf4ff' : (lv === 1 ? '#ffd84d' : '#d8f4ff');
-        const outerCol = lv >= 2 ? 'rgba(92,225,230,0.55)' : (lv === 1 ? 'rgba(255,180,40,0.55)' : 'rgba(130,210,255,0.42)');
-        ctx.strokeStyle = outerCol;
-        ctx.lineWidth = lv >= 2 ? 7 : (lv === 1 ? 5.5 : 4);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(x, y - 1, radius, isSpin ? currA - 2.3 : startA, currA);
-        ctx.stroke();
+        // Layer 1: Wide luminous outer Mana bloom ribbon
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.58 * fadeOut;
+        const bloomCol = lv >= 2
+          ? 'rgba(92, 232, 255, 0.75)'
+          : lv === 1
+            ? 'rgba(255, 190, 48, 0.75)'
+            : 'rgba(120, 218, 255, 0.62)';
+        drawCrescentSlashRibbon(ctx, x, pivotY, radius + 4, radius - (lv >= 2 ? 12 : lv === 1 ? 10 : 7.5), tailA, currA, bloomCol);
 
-        ctx.strokeStyle = trailCol;
-        ctx.lineWidth = lv >= 1 ? 2.5 : 1.8;
-        ctx.beginPath();
-        ctx.arc(x, y - 1, radius + 1, isSpin ? currA - 1.5 : Math.max(startA, currA - 1.1), currA);
-        ctx.stroke();
+        // Layer 2: Rich saturated gold-cyan crescent blade ribbon
+        ctx.globalAlpha = 0.86 * fadeOut;
+        const midCol = lv >= 2
+          ? '#6cf4ff'
+          : lv === 1
+            ? '#ffd84d'
+            : '#c6f2ff';
+        drawCrescentSlashRibbon(ctx, x, pivotY, radius + 1.5, radius - (lv >= 2 ? 7.5 : lv === 1 ? 6 : 4.5), tailA + 0.15, currA, midCol);
+
+        // Layer 3: Blazing pure-white leading razor highlight
+        ctx.globalAlpha = 0.96 * fadeOut;
+        drawCrescentSlashRibbon(ctx, x, pivotY, radius + 2, radius - 1.8, Math.max(tailA, currA - 0.85), currA, '#ffffff');
+
+        // Twinkling Mana sparks scattered along the crescent trail
+        const sparkCount = lv >= 2 ? 6 : lv === 1 ? 4 : 3;
+        for (let i = 0; i < sparkCount; i++) {
+          const sa = tailA + (currA - tailA) * ((i + 0.5) / sparkCount);
+          const sr = radius - 2 + Math.sin(time * 25 + i * 2.1) * 3.5;
+          const sx = Math.round(x + Math.cos(sa) * sr);
+          const sy = Math.round(pivotY + Math.sin(sa) * sr);
+          ctx.fillStyle = i % 2 === 0 ? '#ffffff' : (lv === 1 ? '#ffe875' : '#9efbff');
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+        ctx.restore();
 
         // Crisp Mana Sword blade rotated at currA
-        ctx.translate(x, y - 1);
+        ctx.translate(x, pivotY);
         ctx.rotate(currA);
-        const blen = lv >= 2 ? 22 : (lv === 1 ? 18 : 14);
+        const blen = lv >= 2 ? 24 : (lv === 1 ? 20 : 15);
         ctx.fillStyle = INK;
         ctx.fillRect(5, -2, blen + 2, 5);
         ctx.fillStyle = lv >= 2 ? '#8cf4ff' : (lv === 1 ? '#ffd84d' : '#dce8f5');
@@ -3539,9 +4449,8 @@ export function createSpriteBank() {
         ctx.fillStyle = '#f4d06f';
         ctx.fillRect(4, -4, 3, 9);
       } else if (player.weapon === 'egg_launcher') {
-        // Brass & Golden Egg Launcher Cannon with muzzle flash!
         const recoil = Math.sin(p * Math.PI) * 3;
-        ctx.translate(x, y - 1);
+        ctx.translate(x, pivotY);
         ctx.rotate(baseAng);
         ctx.fillStyle = INK;
         ctx.fillRect(3 - recoil, -4, 13, 8);
@@ -3552,18 +4461,17 @@ export function createSpriteBank() {
         ctx.fillStyle = '#fff099';
         ctx.fillRect(12 - recoil, -3, 3, 6);
         if (p < 0.45) {
-          const r = (1 - p / 0.45) * 6;
+          const r = (1 - p / 0.45) * 7;
           ctx.fillStyle = '#fff6b0';
           ctx.beginPath();
           ctx.arc(17, 0, r, 0, Math.PI * 2);
           ctx.fill();
         }
       } else if (player.weapon === 'boomerang') {
-        // Throw wind-up swirl
-        ctx.strokeStyle = 'rgba(124, 240, 120, 0.7)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(130, 248, 126, 0.78)';
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(x, y - 1, 11, baseAng - 0.8 + p * 1.4, baseAng + 0.4 + p * 1.4);
+        ctx.arc(x, pivotY, 12, baseAng - 0.9 + p * 1.6, baseAng + 0.5 + p * 1.6);
         ctx.stroke();
       }
       ctx.restore();
@@ -3573,6 +4481,121 @@ export function createSpriteBank() {
     for (const sp of spirits) if (sp.front) drawSpiritOrb(ctx, sp.sx, sp.sy, sp.kind, time);
   }
 
+  // NEW: Secret of Mana Elemental Spirit Summon Cut-In VFX!
+  function drawSpiritSummon(ctx, summon, time = 0) {
+    if (!summon) return;
+    const x = Math.round(summon.x);
+    const y = Math.round(summon.y);
+    const maxT = Math.max(0.1, summon.maxTimer || 0.78);
+    const t = 1 - Math.max(0, Math.min(1, (summon.timer || 0) / maxT)); // 0 -> 1
+    const spirit = summon.spirit || 'ember';
+
+    const alphaIn = Math.min(1, t / 0.14);
+    const alphaOut = t > 0.74 ? Math.max(0, 1 - (t - 0.74) / 0.26) : 1;
+    const alpha = alphaIn * alphaOut;
+    if (alpha <= 0.01) return;
+
+    const pal = spirit === 'aqua'
+      ? { ring: '#7cf4ff', core: '#e8ffff', glow: 'rgba(64, 214, 248, 0.42)', spark: '#9efbff' }
+      : spirit === 'terra'
+        ? { ring: '#a8f264', core: '#fffad0', glow: 'rgba(105, 224, 82, 0.40)', spark: '#f4d06f' }
+        : { ring: '#ff9038', core: '#fff2a0', glow: 'rgba(255, 112, 36, 0.44)', spark: '#ffd84d' };
+
+    const easeOut = 1 - Math.pow(1 - Math.min(1, t * 1.45), 3);
+
+    // 1. Spinning Glowing Runic Mana Magic Circle on the ground
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.92;
+    ctx.globalCompositeOperation = 'lighter';
+    const rCircle = 10 + easeOut * 19;
+
+    const floorGrad = ctx.createRadialGradient(x, y + 4, 2, x, y + 4, rCircle * 1.15);
+    floorGrad.addColorStop(0, pal.glow);
+    floorGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = floorGrad;
+    ctx.beginPath();
+    ctx.ellipse(x, y + 4, rCircle * 1.15, rCircle * 0.52, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Perspective-squashed spinning hexagram & rune ticks
+    ctx.translate(x, y + 4);
+    ctx.scale(1, 0.44);
+    ctx.rotate(time * 4.2 + t * 2.4);
+
+    ctx.strokeStyle = pal.ring;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, rCircle, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = pal.core;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, rCircle * 0.74, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Inscribed Mana Star (two opposing triangles)
+    for (let tri = 0; tri < 2; tri++) {
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3 + tri * (Math.PI / 3);
+        const px0 = Math.cos(a) * rCircle * 0.92;
+        const py0 = Math.sin(a) * rCircle * 0.92;
+        if (i === 0) ctx.moveTo(px0, py0);
+        else ctx.lineTo(px0, py0);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Full-size Animated Spirit Rising & Spinning
+    const lift = easeOut * 24 + Math.sin(time * 14) * 1.8;
+    const sy = Math.round(y - 2 - lift);
+    const spinScaleX = 0.86 + Math.cos(t * Math.PI * 4) * 0.24;
+    const spImg = imgMap['spirit_' + spirit];
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Radiant aura behind rising spirit
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const aura = ctx.createRadialGradient(x, sy - 8, 2, x, sy - 8, 22);
+    aura.addColorStop(0, pal.core);
+    aura.addColorStop(0.5, pal.glow);
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(x, sy - 8, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (spImg) {
+      ctx.translate(x, sy);
+      ctx.scale(spinScaleX, 1 + Math.sin(t * Math.PI) * 0.12);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(spImg, -Math.round(spImg.width / 2), -Math.round(spImg.height * 0.72));
+    } else {
+      drawSpiritOrb(ctx, x, sy - 6, spirit, time);
+    }
+    ctx.restore();
+
+    // 3. Helical Rising Sparkling Particles
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 8; i++) {
+      const p = (t * 1.4 + i * 0.125) % 1;
+      const ang = time * 7.5 + i * (Math.PI / 4) + p * 4;
+      const rad = 10 + Math.sin(p * Math.PI) * 11;
+      const px0 = Math.round(x + Math.cos(ang) * rad);
+      const py0 = Math.round(y + 4 - p * 40);
+      ctx.globalAlpha = alpha * Math.sin(p * Math.PI);
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : pal.spark;
+      ctx.fillRect(px0, py0, 2, 2);
+    }
+    ctx.restore();
+  }
+
   // --------------------------------------------------------------------------
   // 3. drawNPC(ctx, npc, time)
   // --------------------------------------------------------------------------
@@ -3580,18 +4603,31 @@ export function createSpriteBank() {
     const x = Math.round(npc.x);
     const y = Math.round(npc.y);
     const kind = npc.sprite || npc.kind || npc.id || 'elder';
-    const spr = npcs[kind] || npcs.elder;
-    const bob = Math.round(Math.sin(time * 3 + x * 0.1) * 0.7);
+    const pngImg = imgMap['npc_' + kind];
+    const bob = Math.sin(time * 2.8 + x * 0.1) * 0.7;
 
-    drawShadow(ctx, x, y + 6, 6.5, 2.6, 0.34);
-    ctx.drawImage(spr, x - 8, y - 9 + bob);
+    let markerY = y - 19 + Math.round(Math.sin(time * 5.5) * 1.6);
+
+    if (pngImg) {
+      drawShadow(ctx, x, y + 7, 8, 3, 0.34);
+      const breathY = 1 + Math.sin(time * 2.8 + x * 0.1) * 0.018;
+      ctx.save();
+      ctx.translate(x, Math.round(y + 8 + bob));
+      ctx.scale(1, breathY);
+      ctx.drawImage(pngImg, -Math.round(pngImg.width / 2), -pngImg.height);
+      ctx.restore();
+      markerY = y - 28 + Math.round(Math.sin(time * 5.5) * 1.6);
+    } else {
+      const spr = npcs[kind] || npcs.elder;
+      drawShadow(ctx, x, y + 6, 6.5, 2.6, 0.34);
+      ctx.drawImage(spr, x - 8, Math.round(y - 9 + bob));
+    }
 
     // Floating quest marker ('!' or '?')
     if (npc.marker === '!' || npc.marker === '?') {
-      const my = y - 19 + Math.round(Math.sin(time * 5.5) * 1.6);
+      const my = markerY;
       const isTurnIn = npc.marker === '?';
       ctx.save();
-      // Crisp pixel speech badge
       ctx.fillStyle = INK;
       ctx.fillRect(x - 5, my - 5, 10, 10);
       ctx.fillRect(x - 1, my + 5, 2, 2);
@@ -3618,26 +4654,65 @@ export function createSpriteBank() {
     const x = Math.round(enemy.x);
     const y = Math.round(enemy.y);
     const kind = enemy.kind || 'rabite';
-    const entry = enemies[kind] || enemies.rabite;
+    const pngKey = 'enemy_' + kind;
+    const pngImg = imgMap[pngKey];
 
     const phase = (enemy.animTimer || time) + (enemy.id ? Number(enemy.id) * 0.7 : 0);
-    const frame = Math.floor(phase * 5.5) % entry.frames.length;
     const isHurt = (enemy.hurtTimer || 0) > 0;
-    const spr = isHurt ? entry.white[frame] : entry.frames[frame];
-
-    const isFlying = kind === 'magma_bat' || kind === 'forest_wisp';
-    const hop = isFlying
-      ? -4 + Math.sin(phase * 6) * 2.5
-      : -Math.abs(Math.sin(phase * 6.5)) * (kind === 'rabite' || kind === 'aqua_slime' || kind === 'mini_chick' ? 3.5 : 1.5);
-
-    const stretch = isFlying ? 1 : 1 + Math.sin(phase * 13) * 0.06;
-    const squash = 1 / stretch;
+    const isFlying = kind === 'magma_bat' || kind === 'forest_wisp' || kind === 'ember_imp';
+    const isHopper = kind === 'rabite' || kind === 'aqua_slime' || kind === 'mushboom' || kind === 'mini_chick';
     const flipX = (enemy.vx || 0) < -4 || enemy.facing === -1;
 
-    // Ground shadow
+    if (pngImg) {
+      const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
+      const hop = isFlying
+        ? -4.5 + Math.sin(phase * 6.5) * 2.8
+        : -Math.abs(Math.sin(phase * 6.5)) * (isHopper ? 4.2 : 1.8);
+      const stretch = isFlying
+        ? 1 + Math.sin(phase * 14) * 0.05
+        : 1 + Math.sin(phase * 13) * (isHopper ? 0.11 : 0.05);
+      const squash = 1 / stretch;
+      const waddle = !isFlying && !isHopper ? Math.sin(phase * 6.5) * 0.045 : 0;
+
+      // Ground shadow scaled to PNG width
+      drawShadow(ctx, x, y + 6, Math.max(6, pngImg.width * 0.35), 2.8, isFlying ? 0.24 : 0.35);
+
+      ctx.save();
+      ctx.translate(x + (isHurt ? (Math.floor(time * 50) % 2 ? -1 : 1) : 0), Math.round(y + 6 + hop));
+      if (waddle) ctx.rotate(waddle);
+      ctx.scale(flipX ? -squash : squash, stretch);
+      ctx.drawImage(spr, -Math.floor(spr.width / 2), -spr.height);
+      ctx.restore();
+
+      // Mini HP bar cleanly above enemy head when damaged
+      if (enemy.maxHp > 0 && enemy.hp > 0 && enemy.hp < enemy.maxHp) {
+        const bw = Math.max(16, Math.min(24, Math.round(pngImg.width * 0.72)));
+        const bx = Math.round(x - bw / 2);
+        const by = Math.round(y + 4 - pngImg.height - 5);
+        const frac = Math.max(0, Math.min(1, enemy.hp / enemy.maxHp));
+        ctx.fillStyle = INK;
+        ctx.fillRect(bx - 1, by - 1, bw + 2, 4);
+        ctx.fillStyle = '#4a1c24';
+        ctx.fillRect(bx, by, bw, 2);
+        ctx.fillStyle = frac > 0.5 ? '#63c74d' : (frac > 0.25 ? '#ffd84d' : '#e83838');
+        ctx.fillRect(bx, by, Math.max(1, Math.round(bw * frac)), 2);
+      }
+      return;
+    }
+
+    // Procedural fallback for mini_chick, forest_wisp, or unloaded assets
+    const entry = enemies[kind] || enemies.rabite;
+    const frame = Math.floor(phase * 5.5) % entry.frames.length;
+    const spr = isHurt ? entry.white[frame] : entry.frames[frame];
+
+    const hop = isFlying
+      ? -4 + Math.sin(phase * 6) * 2.5
+      : -Math.abs(Math.sin(phase * 6.5)) * (isHopper ? 3.5 : 1.5);
+    const stretch = isFlying ? 1 : 1 + Math.sin(phase * 13) * 0.06;
+    const squash = 1 / stretch;
+
     drawShadow(ctx, x, y + 6, Math.max(5, spr.width * 0.38), 2.5, isFlying ? 0.25 : 0.35);
 
-    // Subtle wisp glow
     if (kind === 'forest_wisp') {
       ctx.save();
       ctx.fillStyle = 'rgba(110, 245, 190, 0.28)';
@@ -3653,7 +4728,6 @@ export function createSpriteBank() {
     ctx.drawImage(spr, -Math.floor(spr.width / 2), -spr.height);
     ctx.restore();
 
-    // Mini HP bar when damaged
     if (enemy.maxHp > 0 && enemy.hp > 0 && enemy.hp < enemy.maxHp) {
       const bw = 16;
       const bx = x - 8;
@@ -3669,7 +4743,7 @@ export function createSpriteBank() {
   }
 
   // --------------------------------------------------------------------------
-  // 5. drawBoss(ctx, boss, time)
+  // 5. drawBoss(ctx, boss, time) — ALL 6 HUGE 16-BIT SECRET OF MANA BOSSES!
   // --------------------------------------------------------------------------
   function drawBoss(ctx, boss, time = 0) {
     if (!boss) return;
@@ -3680,20 +4754,28 @@ export function createSpriteBank() {
     const telegraph = boss.state === 'telegraph';
     const anim = Math.floor((boss.animTimer || time) * 6) & 1;
     const shakeX = isHurt ? (Math.floor(time * 50) % 2 ? -2 : 2) : (telegraph ? (Math.floor(time * 40) % 2 ? -1 : 1) : 0);
+    const pngKey = 'boss_' + boss.id;
+    const pngImg = imgMap[pngKey];
 
-    // Phase 2 dramatic aura glow
+    // Phase 2 dramatic glowing crimson / astral / golden aura
     if (phase2 && boss.state !== 'dead') {
       ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
       const pulse = 0.85 + Math.sin(time * 10) * 0.15;
-      const r = (boss.r || 20) + 10;
-      const auraCol = boss.id === 'cerberus'
-        ? `rgba(255, 65, 30, ${0.28 * pulse})`
+      const r = (boss.r || 22) + (pngImg ? 18 : 10);
+      const c0 = boss.id === 'cerberus'
+        ? `rgba(255, 70, 30, ${(0.36 * pulse).toFixed(3)})`
         : boss.id === 'mana_beast'
-          ? `rgba(140, 244, 255, ${0.30 * pulse})`
-          : `rgba(255, 210, 70, ${0.24 * pulse})`;
-      ctx.fillStyle = auraCol;
+          ? `rgba(140, 244, 255, ${(0.38 * pulse).toFixed(3)})`
+          : boss.id === 'sea_serpent'
+            ? `rgba(80, 224, 255, ${(0.32 * pulse).toFixed(3)})`
+            : `rgba(255, 195, 65, ${(0.30 * pulse).toFixed(3)})`;
+      const grad = ctx.createRadialGradient(x, y - 4, 4, x, y - 4, r * pulse);
+      grad.addColorStop(0, c0);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(x, y, r * pulse, 0, Math.PI * 2);
+      ctx.arc(x, y - 4, r * pulse, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -3702,148 +4784,376 @@ export function createSpriteBank() {
     if (telegraph) {
       ctx.save();
       ctx.strokeStyle = (Math.floor(time * 16) % 2 === 0) ? '#ff5544' : '#fff080';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(x, y + 4, (boss.r || 18) + 5 + Math.sin(time * 24) * 2, 0, Math.PI * 2);
+      ctx.ellipse(x, y + 6, (boss.r || 20) + 8 + Math.sin(time * 24) * 2.5, ((boss.r || 20) + 8) * 0.55, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
-    // --- SEA SERPENT (Multi-segment undulating Leviathan) ---
-    if (boss.id === 'sea_serpent') {
-      const sp = bosses.sea_serpent;
-      const diving = boss.state === 'dive';
-      ctx.save();
-      if (diving) ctx.globalAlpha = 0.35;
+    let stunY = y - (boss.r || 18) - 4;
 
+    // --- SEA SERPENT (Huge Leviathan + Trailing Glowing Water Wake & Dive Splash) ---
+    if (boss.id === 'sea_serpent') {
+      const diving = boss.state === 'dive';
       const segs = Array.isArray(boss.segments) && boss.segments.length > 0
         ? boss.segments
-        : Array.from({ length: 6 }, (_, i) => ({
-            x: x - (i + 1) * 12,
-            y: y + Math.sin(time * 5 + i * 0.8) * 6,
+        : Array.from({ length: 5 }, (_, i) => ({
+            x: x - (i + 1) * 13,
+            y: y + Math.sin(time * 5 + i * 0.8) * 7,
           }));
 
-      // Draw tail-to-head so front overlaps rear cleanly
-      for (let i = segs.length - 1; i >= 0; i--) {
-        const s = segs[i];
-        const sx = Math.round(s.x);
-        const sy = Math.round(s.y);
-        // Water foam ripple around each body segment
-        ctx.strokeStyle = 'rgba(133, 244, 248, 0.45)';
-        ctx.lineWidth = 1;
+      if (pngImg) {
+        const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
+        ctx.save();
+        if (diving) ctx.globalAlpha = 0.36;
+
+        // Trailing glowing water wake & submerged coil ripples along boss.segments
+        for (let i = segs.length - 1; i >= 0; i--) {
+          const s = segs[i];
+          const sx = Math.round(s.x);
+          const sy = Math.round(s.y);
+          const fade = 1 - i / (segs.length + 1);
+          const rx = (12 - i * 1.1) + Math.sin(time * 6 + i) * 1.5;
+          ctx.fillStyle = `rgba(28, 122, 178, ${(0.28 * fade).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + 6, rx * 0.82, rx * 0.38, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(145, 248, 255, ${(0.56 * fade).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + 6, rx, rx * 0.45, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Dramatic foam water-ring around serpent body
+        const ringPulse = 1 + Math.sin(time * 7) * 0.08;
+        ctx.strokeStyle = 'rgba(205, 255, 255, 0.72)';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.ellipse(sx, sy + 6, 9, 4, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + 18, 26 * ringPulse, 9.5 * ringPulse, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        const isTail = i === segs.length - 1;
-        const img = isTail ? (isHurt ? sp.tailW : sp.tail) : (isHurt ? sp.segW : sp.seg);
-        ctx.drawImage(img, sx - Math.floor(img.width / 2), sy - Math.floor(img.height / 2));
+        // Extra splash rings while diving/emerging
+        if (diving) {
+          const dp = (time * 2.2) % 1;
+          ctx.strokeStyle = `rgba(225, 255, 255, ${(0.85 * (1 - dp)).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(x, y + 10, 14 + dp * 24, 6 + dp * 11, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        const sway = Math.sin(time * 4.5) * 2.4;
+        const bob = Math.sin(time * 5.5) * 2.2;
+        const sxScale = 1 + Math.sin(time * 5.5) * 0.035;
+        const syScale = 1 - Math.sin(time * 5.5) * 0.035;
+        ctx.translate(x + shakeX + sway, Math.round(y + 20 + bob));
+        ctx.scale((boss.facing > 0 ? -1 : 1) * sxScale, syScale);
+        ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
+        ctx.restore();
+        stunY = y - 42;
+      } else {
+        // Procedural multi-segment fallback
+        const sp = bosses.sea_serpent;
+        ctx.save();
+        if (diving) ctx.globalAlpha = 0.35;
+        for (let i = segs.length - 1; i >= 0; i--) {
+          const s = segs[i];
+          const sx = Math.round(s.x);
+          const sy = Math.round(s.y);
+          ctx.strokeStyle = 'rgba(133, 244, 248, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + 6, 9, 4, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          const isTail = i === segs.length - 1;
+          const img = isTail ? (isHurt ? sp.tailW : sp.tail) : (isHurt ? sp.segW : sp.seg);
+          ctx.drawImage(img, sx - Math.floor(img.width / 2), sy - Math.floor(img.height / 2));
+        }
+        ctx.strokeStyle = 'rgba(200, 255, 255, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 9, 14, 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        const openJaw = telegraph || boss.state === 'attack';
+        const headImg = openJaw
+          ? (isHurt ? sp.headOpenW : sp.headOpen)
+          : (isHurt ? sp.headClosedW : sp.headClosed);
+        ctx.drawImage(headImg, x - 15 + shakeX, y - 15 + Math.round(Math.sin(time * 6) * 1.5));
+        ctx.restore();
       }
-
-      // Water ring under head
-      ctx.strokeStyle = 'rgba(200, 255, 255, 0.65)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(x, y + 9, 14, 6, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      const openJaw = telegraph || boss.state === 'attack';
-      const headImg = openJaw
-        ? (isHurt ? sp.headOpenW : sp.headOpen)
-        : (isHurt ? sp.headClosedW : sp.headClosed);
-      ctx.drawImage(headImg, x - 15 + shakeX, y - 15 + Math.round(Math.sin(time * 6) * 1.5));
-      ctx.restore();
-      return;
     }
 
     // --- CHICKEN KING ---
-    if (boss.id === 'chicken_king') {
-      const ck = bosses.chicken_king;
-      const flap = (boss.state === 'attack' || boss.state === 'telegraph') ? (Math.floor(time * 14) & 1) : anim;
-      const hop = Math.abs(Math.sin(time * 6)) * -4;
-      drawShadow(ctx, x, y + 13, 13, 5, 0.38);
-      const img = isHurt ? ck.white[flap] : ck.frames[flap];
-      ctx.save();
-      ctx.translate(x + shakeX, Math.round(y + hop));
-      if (boss.facing < 0) ctx.scale(-1, 1);
-      ctx.drawImage(img, -17, -18);
-      ctx.restore();
+    else if (boss.id === 'chicken_king') {
+      if (pngImg) {
+        const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
+        const fast = boss.state === 'attack' || boss.state === 'telegraph';
+        const hop = -Math.abs(Math.sin(time * (fast ? 11 : 6.2))) * (fast ? 6.5 : 4.2);
+        const flapX = 1 + Math.sin(time * (fast ? 22 : 12)) * (fast ? 0.08 : 0.045);
+        const flapY = 1 / flapX;
+        drawShadow(ctx, x, y + 17, 21, 7, 0.38);
+        ctx.save();
+        ctx.translate(x + shakeX, Math.round(y + 18 + hop));
+        // boss_chicken_king.png faces left by default -> flip when facing > 0
+        ctx.scale((boss.facing > 0 ? -1 : 1) * flapX, flapY);
+        ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
+        ctx.restore();
+        stunY = y - 42;
+      } else {
+        const ck = bosses.chicken_king;
+        const flap = (boss.state === 'attack' || boss.state === 'telegraph') ? (Math.floor(time * 14) & 1) : anim;
+        const hop = Math.abs(Math.sin(time * 6)) * -4;
+        drawShadow(ctx, x, y + 13, 13, 5, 0.38);
+        const img = isHurt ? ck.white[flap] : ck.frames[flap];
+        ctx.save();
+        ctx.translate(x + shakeX, Math.round(y + hop));
+        if (boss.facing < 0) ctx.scale(-1, 1);
+        ctx.drawImage(img, -17, -18);
+        ctx.restore();
+      }
     }
 
     // --- ELDER TREANT ---
     else if (boss.id === 'elder_treant') {
-      const tr = bosses.elder_treant;
-      const sway = Math.sin(time * 2.5) * 1.2;
-      drawShadow(ctx, x, y + 19, 18, 6.5, 0.42);
-      const img = isHurt ? tr.white[anim] : tr.frames[anim];
-      ctx.drawImage(img, Math.round(x - 23 + shakeX + sway), Math.round(y - 26));
+      if (pngImg) {
+        const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
+        const sway = Math.sin(time * 2.2) * 1.4;
+        const breath = 1 + Math.sin(time * 3.1) * 0.028;
+        drawShadow(ctx, x, y + 21, 27, 8.5, 0.44);
+        ctx.save();
+        ctx.translate(x + shakeX, y + 22);
+        ctx.transform(1 / breath, 0, sway / spr.height, breath, 0, 0);
+        ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
+        ctx.restore();
+        if (phase2) {
+          // Floating ancient emerald-gold mana spores
+          for (let i = 0; i < 4; i++) {
+            const a = time * 3.2 + i * 1.57;
+            ctx.fillStyle = i % 2 === 0 ? '#a8ff70' : '#ffe875';
+            ctx.fillRect(Math.round(x + Math.cos(a) * 26), Math.round(y - 8 + Math.sin(a * 1.5) * 14), 2, 2);
+          }
+        }
+        stunY = y - 50;
+      } else {
+        const tr = bosses.elder_treant;
+        const sway = Math.sin(time * 2.5) * 1.2;
+        drawShadow(ctx, x, y + 19, 18, 6.5, 0.42);
+        const img = isHurt ? tr.white[anim] : tr.frames[anim];
+        ctx.drawImage(img, Math.round(x - 23 + shakeX + sway), Math.round(y - 26));
+      }
     }
 
-    // --- IRON BEETLE ---
+    // --- IRON BEETLE (Armored Sheen vs Cracked Sparks & Roll Spin!) ---
     else if (boss.id === 'iron_beetle') {
-      const ib = bosses.iron_beetle;
-      drawShadow(ctx, x, y + 13, 15, 5.5, 0.4);
-      let img;
-      if (boss.state === 'roll') {
-        const rf = Math.floor(time * 16) & 1;
-        img = isHurt ? ib.rollW[rf] : ib.roll[rf];
-        ctx.save();
-        ctx.translate(x + shakeX, y);
-        ctx.rotate(time * 14);
-        ctx.drawImage(img, -19, -19);
-        ctx.restore();
-      } else if (boss.armored === false) {
-        img = isHurt ? ib.crackedW[anim] : ib.cracked[anim];
-        ctx.drawImage(img, x - 19 + shakeX, y - 19);
+      if (pngImg) {
+        const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
+        const isRolling = boss.state === 'roll';
+        const isCracked = boss.armored === false;
+        drawShadow(ctx, x, y + 17, 24, 7.5, 0.40);
+
+        if (isRolling) {
+          ctx.save();
+          ctx.translate(x + shakeX, y - 4);
+          // High-speed emerald-gold rolling motion arcs
+          ctx.strokeStyle = 'rgba(130, 245, 130, 0.72)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, time * 10, time * 10 + Math.PI * 1.35);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 224, 100, 0.75)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, -time * 12, -time * 12 + Math.PI);
+          ctx.stroke();
+          ctx.rotate(time * 16 * (boss.vx < 0 ? -1 : 1));
+          ctx.scale(0.88, 0.88);
+          ctx.drawImage(spr, -Math.round(spr.width / 2), -Math.round(spr.height / 2));
+          ctx.restore();
+        } else {
+          const stomp = -Math.abs(Math.sin(time * 5.2)) * 1.8;
+          const scY = 1 + Math.sin(time * 5.2) * 0.03;
+          ctx.save();
+          ctx.translate(x + shakeX, Math.round(y + 18 + stomp));
+          ctx.scale((boss.facing > 0 ? -1 : 1) * (1 / scY), scY);
+          ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
+          ctx.restore();
+
+          if (!isCracked) {
+            // Armored metallic sheen glinting across emerald-gold carapace
+            const sweep = (time * 1.1) % 1;
+            if (sweep < 0.42) {
+              const p = sweep / 0.42;
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.strokeStyle = `rgba(230, 255, 195, ${(0.65 * Math.sin(p * Math.PI)).toFixed(3)})`;
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(x - 16 + p * 30, y - 24);
+              ctx.lineTo(x - 22 + p * 30, y - 8);
+              ctx.stroke();
+              ctx.restore();
+            }
+            // Subtle defensive emerald barrier glint
+            ctx.save();
+            ctx.strokeStyle = 'rgba(130, 240, 140, 0.28)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.ellipse(x, y - 6, 25, 19, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            // Cracked armor fracture glow + popping orange-yellow sparks!
+            ctx.save();
+            ctx.strokeStyle = '#ff6b26';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x - 8, y - 20);
+            ctx.lineTo(x - 1, y - 12);
+            ctx.lineTo(x + 7, y - 15);
+            ctx.moveTo(x - 1, y - 12);
+            ctx.lineTo(x + 3, y - 3);
+            ctx.stroke();
+            ctx.strokeStyle = '#fff080';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+            for (let i = 0; i < 4; i++) {
+              const sp = (time * 3.2 + i * 0.25) % 1;
+              const sx = Math.round(x + Math.cos(i * 2.1 + time * 4) * (8 + sp * 14));
+              const sy = Math.round(y - 12 - sp * 14);
+              ctx.fillStyle = i % 2 === 0 ? '#fff6a0' : '#ff6824';
+              ctx.fillRect(sx, sy, 2, 2);
+            }
+            ctx.restore();
+          }
+        }
+        stunY = y - 38;
       } else {
-        img = isHurt ? ib.armoredW[anim] : ib.armored[anim];
-        ctx.drawImage(img, x - 19 + shakeX, y - 19);
+        const ib = bosses.iron_beetle;
+        drawShadow(ctx, x, y + 13, 15, 5.5, 0.4);
+        let img;
+        if (boss.state === 'roll') {
+          const rf = Math.floor(time * 16) & 1;
+          img = isHurt ? ib.rollW[rf] : ib.roll[rf];
+          ctx.save();
+          ctx.translate(x + shakeX, y);
+          ctx.rotate(time * 14);
+          ctx.drawImage(img, -19, -19);
+          ctx.restore();
+        } else if (boss.armored === false) {
+          img = isHurt ? ib.crackedW[anim] : ib.cracked[anim];
+          ctx.drawImage(img, x - 19 + shakeX, y - 19);
+        } else {
+          img = isHurt ? ib.armoredW[anim] : ib.armored[anim];
+          ctx.drawImage(img, x - 19 + shakeX, y - 19);
+        }
       }
     }
 
     // --- CERBERUS ---
     else if (boss.id === 'cerberus') {
-      const cb = bosses.cerberus;
-      drawShadow(ctx, x, y + 16, 19, 6, 0.42);
-      const list = phase2 ? (isHurt ? cb.p2W : cb.p2) : (isHurt ? cb.p1W : cb.p1);
-      const img = list[anim];
-      ctx.drawImage(img, x - 23 + shakeX, Math.round(y - 21 + Math.sin(time * 7) * 1.2));
-      if (phase2) {
-        // Rising fiery embers around Cerberus
-        for (let i = 0; i < 4; i++) {
-          const ex = Math.round(x + Math.cos(time * 5 + i * 1.6) * 20);
-          const ey = Math.round(y + 8 - ((time * 30 + i * 9) % 28));
-          ctx.fillStyle = i % 2 === 0 ? '#fff080' : '#ff5522';
-          ctx.fillRect(ex, ey, 2, 2);
+      if (pngImg) {
+        const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
+        const lunge = boss.state === 'attack' ? -3 : 0;
+        const breathY = 1 + Math.sin(time * 7.2) * 0.042;
+        const breathX = 1 / breathY;
+        drawShadow(ctx, x, y + 19, 28, 8.5, 0.44);
+
+        ctx.save();
+        ctx.translate(x + shakeX, Math.round(y + 20 + lunge));
+        // boss_cerberus.png faces left by default -> flip when facing > 0
+        ctx.scale((boss.facing > 0 ? -1 : 1) * breathX, breathY);
+        ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
+        ctx.restore();
+
+        if (phase2) {
+          for (let i = 0; i < 6; i++) {
+            const ex = Math.round(x + Math.cos(time * 5.2 + i * 1.1) * 28);
+            const ey = Math.round(y + 10 - ((time * 34 + i * 8) % 44));
+            ctx.fillStyle = i % 2 === 0 ? '#fff080' : '#ff4d1a';
+            ctx.fillRect(ex, ey, 2, 2);
+          }
+        }
+        stunY = y - 46;
+      } else {
+        const cb = bosses.cerberus;
+        drawShadow(ctx, x, y + 16, 19, 6, 0.42);
+        const list = phase2 ? (isHurt ? cb.p2W : cb.p2) : (isHurt ? cb.p1W : cb.p1);
+        const img = list[anim];
+        ctx.drawImage(img, x - 23 + shakeX, Math.round(y - 21 + Math.sin(time * 7) * 1.2));
+        if (phase2) {
+          for (let i = 0; i < 4; i++) {
+            const ex = Math.round(x + Math.cos(time * 5 + i * 1.6) * 20);
+            const ey = Math.round(y + 8 - ((time * 30 + i * 9) % 28));
+            ctx.fillStyle = i % 2 === 0 ? '#fff080' : '#ff5522';
+            ctx.fillRect(ex, ey, 2, 2);
+          }
         }
       }
     }
 
-    // --- MANA BEAST ---
+    // --- MANA BEAST (Radiant Astral Winged Dragon!) ---
     else if (boss.id === 'mana_beast') {
-      const mb = bosses.mana_beast;
-      const hover = Math.sin(time * 3.8) * 4;
-      drawShadow(ctx, x, y + 22, 20, 6, 0.3);
-      // Shimmering astral halo behind dragon
-      ctx.save();
-      ctx.strokeStyle = phase2 ? 'rgba(255, 220, 120, 0.55)' : 'rgba(140, 244, 255, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(x, Math.round(y - 4 + hover), 24 + Math.sin(time * 6) * 2, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      const hover = Math.sin(time * 3.6) * 5;
+      if (pngImg) {
+        const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
+        drawShadow(ctx, x, y + 26, 28, 8, 0.30);
 
-      const flap = Math.floor(time * 5) & 1;
-      const list = phase2 ? (isHurt ? mb.p2W : mb.p2) : (isHurt ? mb.p1W : mb.p1);
-      ctx.drawImage(list[flap], x - 30 + shakeX, Math.round(y - 26 + hover));
+        // Shimmering prismatic astral halo behind the Mana Beast
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const hue = Math.floor((time * 90) % 360);
+        ctx.strokeStyle = phase2 ? `hsla(${hue}, 95%, 72%, 0.65)` : 'rgba(140, 244, 255, 0.52)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(x, Math.round(y - 10 + hover), 36 + Math.sin(time * 6) * 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 240, 170, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x, Math.round(y - 10 + hover), 28 - Math.sin(time * 6) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        const wingX = 1 + Math.sin(time * 6.4) * 0.055;
+        const wingY = 1 - Math.sin(time * 6.4) * 0.032;
+        ctx.save();
+        ctx.translate(x + shakeX, Math.round(y + 24 + hover));
+        ctx.scale(wingX, wingY);
+        ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
+        ctx.restore();
+
+        // Orbiting astral starlight sparkles
+        for (let i = 0; i < (phase2 ? 6 : 3); i++) {
+          const a = time * 2.8 + i * (Math.PI * 2 / (phase2 ? 6 : 3));
+          const sx = Math.round(x + Math.cos(a) * 38);
+          const sy = Math.round(y - 10 + hover + Math.sin(a) * 22);
+          ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#9efbff';
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+        stunY = y - 54 + Math.round(hover);
+      } else {
+        const mb = bosses.mana_beast;
+        drawShadow(ctx, x, y + 22, 20, 6, 0.3);
+        ctx.save();
+        ctx.strokeStyle = phase2 ? 'rgba(255, 220, 120, 0.55)' : 'rgba(140, 244, 255, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, Math.round(y - 4 + hover), 24 + Math.sin(time * 6) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        const flap = Math.floor(time * 5) & 1;
+        const list = phase2 ? (isHurt ? mb.p2W : mb.p2) : (isHurt ? mb.p1W : mb.p1);
+        ctx.drawImage(list[flap], x - 30 + shakeX, Math.round(y - 26 + hover));
+      }
     }
 
     // Stun stars circling above boss head when stunned!
     if ((boss.stunTimer || 0) > 0) {
       for (let i = 0; i < 3; i++) {
         const a = time * 8 + i * 2.1;
-        const sx = Math.round(x + Math.cos(a) * 14);
-        const sy = Math.round(y - (boss.r || 18) - 4 + Math.sin(a) * 4);
+        const sx = Math.round(x + Math.cos(a) * 16);
+        const sy = Math.round(stunY + Math.sin(a) * 4);
         ctx.fillStyle = '#fff6b0';
         ctx.fillRect(sx - 1, sy - 1, 3, 3);
       }
@@ -3869,9 +5179,15 @@ export function createSpriteBank() {
     // Ambient lighting glow for active/emissive props
     if (kind === 'brazier_on' || kind === 'torch') {
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 140, 40, 0.22)';
+      ctx.globalCompositeOperation = 'lighter';
+      const pulse = 1 + Math.sin(time * 14 + x) * 0.1;
+      const grad = ctx.createRadialGradient(x, y - 8, 2, x, y - 8, 22 * pulse);
+      grad.addColorStop(0, 'rgba(255, 225, 110, 0.45)');
+      grad.addColorStop(0.5, 'rgba(255, 120, 30, 0.26)');
+      grad.addColorStop(1, 'rgba(255, 80, 20, 0)');
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(x, y - 3, 14 + Math.sin(time * 14) * 1.5, 0, Math.PI * 2);
+      ctx.arc(x, y - 8, 22 * pulse, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     } else if (kind === 'crystal_switch_on') {
@@ -3890,6 +5206,54 @@ export function createSpriteBank() {
       ctx.restore();
     }
 
+    // Use rich 16-bit PNG sprites for chests & braziers when loaded!
+    if (kind === 'chest_closed' && imgMap.chest_closed) {
+      const spr = imgMap.chest_closed;
+      drawShadow(ctx, x, y + 7, 10, 3.5, 0.34);
+      ctx.drawImage(spr, Math.round(x - spr.width / 2), Math.round(y + 7 - spr.height));
+      // Subtle golden treasure glint on clasp
+      if ((Math.floor(time * 3 + x) % 4) === 0) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 3, y - 5, 3, 1);
+        ctx.fillRect(x - 2, y - 6, 1, 3);
+      }
+      return;
+    }
+
+    if (kind === 'chest_open' && imgMap.chest_open) {
+      const spr = imgMap.chest_open;
+      drawShadow(ctx, x, y + 7, 10, 3.5, 0.34);
+      ctx.drawImage(spr, Math.round(x - spr.width / 2), Math.round(y + 7 - spr.height));
+      return;
+    }
+
+    if (kind === 'brazier_on' && imgMap.brazier) {
+      const spr = imgMap.brazier;
+      const flickerY = 1 + Math.sin(time * 18 + x) * 0.04;
+      drawShadow(ctx, x, y + 7, 9, 3.2, 0.34);
+      ctx.save();
+      ctx.translate(x, y + 8);
+      ctx.scale(1, flickerY);
+      ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
+      ctx.restore();
+      // Rising tiny ember spark above lit brazier
+      const ep = (time * 1.9 + x * 0.13) % 1;
+      ctx.fillStyle = ep < 0.5 ? '#fff3a0' : '#ff6b26';
+      ctx.fillRect(Math.round(x + Math.sin(time * 8 + x) * 2.5), Math.round(y - 16 - ep * 9), 1, 1);
+      return;
+    }
+
+    if (kind === 'brazier_off' && (brazierOffCanvas || imgMap.brazier)) {
+      const spr = brazierOffCanvas || imgMap.brazier;
+      drawShadow(ctx, x, y + 7, 9, 3.2, 0.32);
+      ctx.save();
+      if (!brazierOffCanvas) ctx.globalAlpha = 0.52;
+      ctx.drawImage(spr, Math.round(x - spr.width / 2), Math.round(y + 8 - spr.height));
+      ctx.restore();
+      return;
+    }
+
+    // Procedural props fallback (boulder, crystal switches, tide orbs, torch, mana_crystal, or pre-load chest/brazier)
     let spr = props[kind];
     if (Array.isArray(spr)) spr = spr[f3];
     if (!spr) spr = props.boulder;
@@ -3897,7 +5261,6 @@ export function createSpriteBank() {
     drawShadow(ctx, x, y + 6, 6.5, 2.4, 0.3);
     ctx.drawImage(spr, x - Math.floor(spr.width / 2), y - Math.floor(spr.height / 2) - 1);
 
-    // Subtle glint on closed treasure chests
     if (kind === 'chest_closed' && (Math.floor(time * 3) % 4 === 0)) {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(x - 3, y - 4, 2, 1);
@@ -3919,13 +5282,11 @@ export function createSpriteBank() {
 
     if (kind === 'boomerang') {
       ctx.rotate(time * 24);
-      // Motion blur ring
       ctx.strokeStyle = 'rgba(130, 240, 110, 0.45)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, 6.5, 0, Math.PI * 1.6);
       ctx.stroke();
-      // Curved emerald-gold boomerang
       ctx.fillStyle = INK;
       ctx.fillRect(-6, -6, 9, 4);
       ctx.fillRect(-6, -3, 4, 9);
@@ -4109,7 +5470,8 @@ export function createSpriteBank() {
   // 9. drawIcon(ctx, iconId, cx, cy, size)
   // --------------------------------------------------------------------------
   function drawIcon(ctx, iconId, cx, cy, size = 16) {
-    const spr = icons[iconId] || pickups[iconId] || icons.sword;
+    // Use crisp real cropped head portraits from loaded PNG sprites when ready!
+    const spr = portraitsMap[iconId] || icons[iconId] || pickups[iconId] || icons.sword;
     const s = Math.round(size || 16);
     const prevSmooth = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = false;
@@ -4119,7 +5481,9 @@ export function createSpriteBank() {
 
   return {
     drawTile,
+    drawLandmark,
     drawHero,
+    drawSpiritSummon,
     drawNPC,
     drawEnemy,
     drawBoss,
@@ -4127,5 +5491,7 @@ export function createSpriteBank() {
     drawProjectile,
     drawPickup,
     drawIcon,
+    isReady,
+    isAssetLoaded,
   };
 }

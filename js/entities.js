@@ -957,24 +957,41 @@ function performWeaponAttack(game, level, aimAngle) {
       player.attackTimer = 0.21;
       player.attackCooldown = 0.24;
       game.audio?.playSfx('slash');
+      // Crisp crescent slash sparkle spray along the swing arc
+      for (let i = 0; i < 6; i++) {
+        const a = aimAngle - 0.85 + (i / 5) * 1.7;
+        const dist = 14 + Math.random() * 9;
+        game.spawnParticle({
+          x: player.x + Math.cos(a) * dist,
+          y: player.y + Math.sin(a) * dist,
+          vx: Math.cos(a) * (45 + Math.random() * 25),
+          vy: Math.sin(a) * (45 + Math.random() * 25),
+          life: 0.16 + Math.random() * 0.08,
+          maxLife: 0.24,
+          color: i % 2 === 0 ? '#fff9e6' : '#ffe57f',
+          size: 2.2,
+          glow: true,
+        });
+      }
     } else if (level === 1) {
       // Lv1: 360° Cyclone Slash!
       player.attackDuration = 0.32;
       player.attackTimer = 0.32;
       player.attackCooldown = 0.34;
       game.audio?.playSfx('chargeRelease');
-      game.addShake(3.5);
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2;
+      game.addShake(3.8);
+      game.triggerFlash?.('#ffe57f', 0.14);
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
         game.spawnParticle({
           x: player.x + Math.cos(a) * 18,
           y: player.y + Math.sin(a) * 18,
-          vx: Math.cos(a) * 90,
-          vy: Math.sin(a) * 90,
-          life: 0.28,
-          maxLife: 0.28,
-          color: '#ffe57f',
-          size: 3,
+          vx: Math.cos(a) * 98,
+          vy: Math.sin(a) * 98,
+          life: 0.30,
+          maxLife: 0.30,
+          color: i % 3 === 0 ? '#ffffff' : '#ffe57f',
+          size: i % 3 === 0 ? 3.5 : 2.8,
           glow: true,
         });
       }
@@ -984,18 +1001,34 @@ function performWeaponAttack(game, level, aimAngle) {
       player.attackTimer = 0.36;
       player.attackCooldown = 0.38;
       game.audio?.playSfx('chargeRelease');
-      game.addShake(5.5);
-      for (let i = 0; i < 20; i++) {
-        const a = (i / 20) * Math.PI * 2;
+      game.addShake(6.0);
+      game.addHitstop(0.035);
+      game.triggerFlash?.('#9cf9ff', 0.34);
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
         game.spawnParticle({
           x: player.x + Math.cos(a) * 20,
           y: player.y + Math.sin(a) * 20,
-          vx: Math.cos(a) * 115,
-          vy: Math.sin(a) * 115,
-          life: 0.35,
-          maxLife: 0.35,
-          color: i % 2 === 0 ? '#7ef9ff' : '#ffffff',
-          size: 3.5,
+          vx: Math.cos(a) * 125,
+          vy: Math.sin(a) * 125,
+          life: 0.38,
+          maxLife: 0.38,
+          color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? '#7ef9ff' : '#ffe57f',
+          size: 3.6,
+          glow: true,
+        });
+      }
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 + 0.3;
+        game.spawnParticle({
+          x: player.x + Math.cos(a) * 10,
+          y: player.y + Math.sin(a) * 10,
+          vx: Math.cos(a) * 65,
+          vy: Math.sin(a) * 65,
+          life: 0.28,
+          maxLife: 0.28,
+          color: '#fff6c4',
+          size: 2.5,
           glow: true,
         });
       }
@@ -1067,7 +1100,32 @@ function performWeaponAttack(game, level, aimAngle) {
         hitSet: new Set(),
       });
     }
-    if (level >= 1) game.addShake(2.5);
+
+    // Crisp gale release sparkles
+    const windCount = level === 2 ? 18 : level === 1 ? 10 : 5;
+    for (let i = 0; i < windCount; i++) {
+      const spread = aimAngle + (Math.random() - 0.5) * (level >= 1 ? 1.3 : 0.7);
+      const spd = 60 + Math.random() * 65;
+      game.spawnParticle({
+        x: player.x + Math.cos(spread) * 8,
+        y: player.y + Math.sin(spread) * 8,
+        vx: Math.cos(spread) * spd,
+        vy: Math.sin(spread) * spd,
+        life: 0.22 + Math.random() * 0.1,
+        maxLife: 0.32,
+        color: level === 2 ? (i % 2 === 0 ? '#7ef9ff' : '#ffffff') : '#ffe57f',
+        size: level >= 1 ? 2.8 : 2,
+        glow: true,
+      });
+    }
+    if (level === 1) {
+      game.addShake(2.6);
+      game.triggerFlash?.('#ffe57f', 0.12);
+    } else if (level >= 2) {
+      game.addShake(4.2);
+      game.addHitstop(0.025);
+      game.triggerFlash?.('#9cf9ff', 0.28);
+    }
     return;
   }
 
@@ -1109,7 +1167,32 @@ function performWeaponAttack(game, level, aimAngle) {
         hitSet: new Set(),
       });
     }
-    if (level >= 1) game.addShake(3.0);
+
+    // Muzzle spark burst
+    const puffCount = level === 2 ? 16 : level === 1 ? 10 : 6;
+    for (let i = 0; i < puffCount; i++) {
+      const a = aimAngle + (Math.random() - 0.5) * 0.9;
+      const spd = 45 + Math.random() * 65;
+      game.spawnParticle({
+        x: player.x + Math.cos(aimAngle) * 10,
+        y: player.y + Math.sin(aimAngle) * 10,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 0.2 + Math.random() * 0.1,
+        maxLife: 0.3,
+        color: i % 2 === 0 ? '#ffd54f' : '#ff8a3d',
+        size: level >= 1 ? 3 : 2.2,
+        glow: true,
+      });
+    }
+    if (level === 1) {
+      game.addShake(3.2);
+      game.triggerFlash?.('#ffd54f', 0.14);
+    } else if (level >= 2) {
+      game.addShake(4.8);
+      game.addHitstop(0.03);
+      game.triggerFlash?.('#ffe07d', 0.30);
+    }
   }
 }
 
@@ -1181,6 +1264,43 @@ function updateActiveSwordSwing(game) {
 // ============================================================================
 // Elemental Spirit Magic & Items
 // ============================================================================
+function spawnSpiritSummon(game, spirit, x, y) {
+  if (!Array.isArray(game.spiritSummons)) game.spiritSummons = [];
+  if (game.spiritSummons.length >= 6) game.spiritSummons.shift();
+  game.spiritSummons.push({
+    spirit,
+    x,
+    y,
+    timer: 0.78,
+    maxTimer: 0.78,
+  });
+
+  const palette =
+    spirit === 'ember'
+      ? ['#ffae34', '#ff6b35', '#ff944d', 0.20]
+      : spirit === 'aqua'
+        ? ['#7ef9ff', '#e0fdff', '#7ef9ff', 0.22]
+        : ['#80ff9b', '#ffe57f', '#80ff9b', 0.20];
+
+  const [colA, colB, flashCol, flashAlpha] = palette;
+  // Expanding ring of elemental sparkles around the summoned spirit
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    game.spawnParticle({
+      x: x + Math.cos(a) * 14,
+      y: y + Math.sin(a) * 10,
+      vx: Math.cos(a) * 42,
+      vy: Math.sin(a) * 30 - 18,
+      life: 0.48 + Math.random() * 0.16,
+      maxLife: 0.64,
+      color: i % 2 === 0 ? colA : colB,
+      size: 2.6,
+      glow: true,
+    });
+  }
+  game.triggerFlash?.(flashCol, flashAlpha);
+}
+
 export function castActiveSpell(game) {
   const player = game.player;
   const stats = getPlayerStats(player);
@@ -1201,6 +1321,7 @@ export function castActiveSpell(game) {
     const ang = dirToAngle(player.dir);
     const { dmg, isCrit } = rollDamage(stats, stats.atk * 1.75 * stats.elemDmgMult);
     game.audio?.playSfx('fireball');
+    spawnSpiritSummon(game, 'ember', player.x, player.y);
     game.spawnProjectile({
       x: player.x + Math.cos(ang) * 10,
       y: player.y + Math.sin(ang) * 10,
@@ -1221,7 +1342,7 @@ export function castActiveSpell(game) {
       explodeRadius: 30,
       hitSet: new Set(),
     });
-    game.spawnBurst(player.x + Math.cos(ang) * 8, player.y + Math.sin(ang) * 8, '#ffae34', 8, 55);
+    game.spawnBurst(player.x + Math.cos(ang) * 8, player.y + Math.sin(ang) * 8, '#ffae34', 10, 62);
     return true;
   }
 
@@ -1238,7 +1359,8 @@ export function castActiveSpell(game) {
     }
     player.mp -= cost;
     game.audio?.playSfx('frost');
-    game.addShake(3.0);
+    game.addShake(3.2);
+    spawnSpiritSummon(game, 'aqua', player.x, player.y);
 
     const shardDmg = Math.round(stats.atk * 1.45 * stats.elemDmgMult);
     const count = 10;
@@ -1284,6 +1406,7 @@ export function castActiveSpell(game) {
     player.hp = Math.min(player.maxHp, player.hp + healAmt);
     player.invulnTimer = Math.max(player.invulnTimer, 0.85);
     game.audio?.playSfx('heal');
+    spawnSpiritSummon(game, 'terra', player.x, player.y);
     for (let i = 0; i < 20; i++) {
       game.spawnParticle({
         x: player.x + (Math.random() - 0.5) * 18,
@@ -1483,12 +1606,14 @@ export function updatePlayer(game, input, dt) {
       if (prevCharge < 100 && player.charge >= 100 && player.chargeTierNotified < 1) {
         player.chargeTierNotified = 1;
         game.audio?.playSfx('chargeReady');
-        game.spawnBurst(player.x, player.y, '#ffe57f', 12, 65);
+        game.spawnBurst(player.x, player.y, '#ffe57f', 14, 70);
         game.spawnFloatText(player.x, player.y - 16, 'LV.1 READY!', '#ffe57f', 0.85);
       } else if (prevCharge < 200 && player.charge >= 200 && player.chargeTierNotified < 2) {
         player.chargeTierNotified = 2;
         game.audio?.playSfx('chargeReady');
-        game.spawnBurst(player.x, player.y, '#7ef9ff', 18, 85);
+        game.spawnBurst(player.x, player.y, '#7ef9ff', 20, 92);
+        game.spawnBurst(player.x, player.y, '#ffffff', 8, 60);
+        game.triggerFlash?.('#7ef9ff', 0.14);
         game.spawnFloatText(player.x, player.y - 16, 'MAX LV.2!', '#7ef9ff', 0.95);
       }
     }
@@ -1943,12 +2068,32 @@ function explodeProjectile(game, p) {
 
   const rad = p.explodeRadius || 28;
   const isFire = p.kind === 'fireball' || p.element === 'fire';
+  const isMega = p.kind === 'mega_egg';
   const color = isFire ? '#ff6b35' : '#ffd54f';
 
   game.audio?.playSfx('eggExplode');
-  game.addShake(p.kind === 'mega_egg' ? 4.5 : 2.5);
-  game.spawnBurst(p.x, p.y, color, p.kind === 'mega_egg' ? 20 : 14, p.kind === 'mega_egg' ? 115 : 85);
-  game.spawnBurst(p.x, p.y, '#fff3b0', 7, 50);
+  game.addShake(isMega ? 5.0 : 2.8);
+  if (isMega) {
+    game.triggerFlash?.('#ffe07d', 0.18);
+  }
+  game.spawnBurst(p.x, p.y, color, isMega ? 22 : 15, isMega ? 120 : 90);
+  game.spawnBurst(p.x, p.y, '#fff6cc', isMega ? 12 : 8, isMega ? 72 : 54);
+  // Crisp expanding blast shockwave ring
+  const ringN = isMega ? 12 : 8;
+  for (let k = 0; k < ringN; k++) {
+    const a = (k / ringN) * Math.PI * 2;
+    game.spawnParticle({
+      x: p.x + Math.cos(a) * (rad * 0.42),
+      y: p.y + Math.sin(a) * (rad * 0.42),
+      vx: Math.cos(a) * (rad * 2.2),
+      vy: Math.sin(a) * (rad * 2.2),
+      life: 0.24,
+      maxLife: 0.24,
+      color: k % 2 === 0 ? '#ffffff' : isFire ? '#ffae34' : '#ffe57f',
+      size: isMega ? 3.2 : 2.4,
+      glow: true,
+    });
+  }
 
   if (p.owner === 'player') {
     // Damage enemies in blast radius
@@ -2040,6 +2185,7 @@ export function updateProjectiles(game, dt) {
         const dy = player.y - p.y;
         const d = Math.hypot(dx, dy) || 1;
         if (d < 13) {
+          game.spawnBurst(player.x, player.y, p.color || '#ffe57f', 5, 38);
           game.projectiles.splice(i, 1);
           continue;
         }
@@ -2064,8 +2210,8 @@ export function updateProjectiles(game, dt) {
     p.x += (p.vx || 0) * dt;
     p.y += (p.vy || 0) * dt;
 
-    // Trail particles for magical projectiles
-    if ((p.kind === 'fireball' || p.kind === 'mana_orb' || p.kind === 'frost_shard') && Math.random() < 0.55) {
+    // Trail particles for magical projectiles, boomerangs, and explosive eggs
+    if ((p.kind === 'fireball' || p.kind === 'mana_orb' || p.kind === 'frost_shard') && Math.random() < 0.6) {
       game.spawnParticle({
         x: p.x + (Math.random() - 0.5) * 4,
         y: p.y + (Math.random() - 0.5) * 4,
@@ -2075,6 +2221,30 @@ export function updateProjectiles(game, dt) {
         maxLife: 0.22,
         color: p.color || '#ffe57f',
         size: p.kind === 'mana_orb' ? 3 : 2,
+        glow: true,
+      });
+    } else if (p.kind === 'boomerang' && Math.random() < (p.isCharged ? 0.65 : 0.35)) {
+      game.spawnParticle({
+        x: p.x + (Math.random() - 0.5) * 5,
+        y: p.y + (Math.random() - 0.5) * 5,
+        vx: -(p.vx || 0) * 0.08 + (Math.random() - 0.5) * 14,
+        vy: -(p.vy || 0) * 0.08 + (Math.random() - 0.5) * 14,
+        life: 0.18,
+        maxLife: 0.18,
+        color: p.chargeLevel >= 2 ? '#7ef9ff' : '#fff0a6',
+        size: p.isCharged ? 2.4 : 1.8,
+        glow: true,
+      });
+    } else if ((p.kind === 'egg' || p.kind === 'mega_egg') && Math.random() < 0.45) {
+      game.spawnParticle({
+        x: p.x + (Math.random() - 0.5) * 3,
+        y: p.y + (Math.random() - 0.5) * 3,
+        vx: -(p.vx || 0) * 0.1 + (Math.random() - 0.5) * 16,
+        vy: -(p.vy || 0) * 0.1 - 10,
+        life: 0.18,
+        maxLife: 0.18,
+        color: p.kind === 'mega_egg' ? '#ff944d' : '#ffd54f',
+        size: p.kind === 'mega_egg' ? 2.4 : 1.8,
         glow: true,
       });
     }

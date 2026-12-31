@@ -161,8 +161,11 @@ function createTracks() {
       bpm: 84,
       length: len,
       loopStart: 0,
-      echoWet: 0.44,
-      echoTime: 0.34,
+      echoWet: 0.46,
+      echoTime: 0.32,
+      echoTimeL: 0.215,
+      echoTimeR: 0.295,
+      echoFeedback: 0.38,
       voices: [
         { inst: 'strings', events: buildVoiceMap(strings, len) },
         { inst: 'harp', events: buildVoiceMap(harp, len) },
@@ -174,7 +177,7 @@ function createTracks() {
 
   // --------------------------------------------------------------------------
   // 2. OVERWORLD — "Emerald Wind Over the Valley" (G Major, 118 BPM)
-  // Joyful lush adventurous Kikuta flute + marimba + harp + bongo groove!
+  // Joyful lush adventurous Kikuta flute + marimba + harp + bongo/conga/shaker groove!
   // --------------------------------------------------------------------------
   {
     const len = 128; // 8 bars
@@ -241,18 +244,23 @@ function createTracks() {
       [112, 'D2', 3, 0.56], [116, 'A2', 2, 0.50], [118, 'D2', 2, 0.52], [120, 'G2', 4, 0.58], [124, 'D2', 2, 0.48], [126, 'G2', 2, 0.48],
     ];
 
+    // Iconic Hiroki Kikuta jungle/adventure world-percussion bounce (congas, bongos, shakers, woodblock)
     const drums = expandDrums([
       { pattern: 'K.....K.K...K...', vel: 0.44 },
-      { pattern: '..H.H.H...H.H.O.', vel: 0.24 },
-      { pattern: '...B..B...B.M..B', vel: 0.34 },
+      { pattern: 'X.x.X.x.X.x.X.O.', vel: 0.30 },
+      { pattern: '..bB..G...bB.bGB', vel: 0.42 },
+      { pattern: '......W.......W.', vel: 0.24 },
     ], len);
 
     tracks.overworld = {
       bpm: 118,
       length: len,
       loopStart: 0,
-      echoWet: 0.30,
+      echoWet: 0.35,
       echoTime: 0.25,
+      echoTimeL: 0.185,
+      echoTimeR: 0.245,
+      echoFeedback: 0.34,
       voices: [
         { inst: 'slapbass', events: buildVoiceMap(bass, len) },
         { inst: 'harp', events: buildVoiceMap(harp, len) },
@@ -265,7 +273,7 @@ function createTracks() {
 
   // --------------------------------------------------------------------------
   // 3. EARTH — "Pulse of the Terran Cavern" (D Dorian Pentatonic, 102 BPM)
-  // Earthy pentatonic marimba + deep cavernous flute + tribal tom pulse
+  // Earthy pentatonic marimba + deep cavernous flute + tribal conga/tom/shaker pulse
   // --------------------------------------------------------------------------
   {
     const len = 128; // 8 bars
@@ -321,17 +329,23 @@ function createTracks() {
       [112, ['D3', 'A3'], 16, 0.17],
     ]);
 
+    // Deep resonant subterranean conga/bongo/tom/shaker tribal pulse
     const drums = expandDrums([
-      { pattern: 'K..T..M.K.T.M..B', vel: 0.52 },
-      { pattern: '..H...H...H...H.', vel: 0.22 },
+      { pattern: 'K..T..G.K.T.M..b', vel: 0.52 },
+      { pattern: '..b..B....b..B.B', vel: 0.40 },
+      { pattern: 'X.x.x.X.x.x.X.x.', vel: 0.28 },
+      { pattern: '....W.......W...', vel: 0.22 },
     ], len);
 
     tracks.earth = {
       bpm: 102,
       length: len,
       loopStart: 0,
-      echoWet: 0.36,
+      echoWet: 0.40,
       echoTime: 0.29,
+      echoTimeL: 0.195,
+      echoTimeR: 0.265,
+      echoFeedback: 0.36,
       voices: [
         { inst: 'strings', events: buildVoiceMap(strings, len) },
         { inst: 'bass', events: buildVoiceMap(bass, len) },
@@ -405,16 +419,19 @@ function createTracks() {
     ]);
 
     const drums = expandDrums([
-      { pattern: '....H.......O...', vel: 0.16 },
-      { pattern: 'K...........T...', vel: 0.22 },
+      { pattern: '....x.......O...', vel: 0.16 },
+      { pattern: 'K...........G...', vel: 0.22 },
     ], len);
 
     tracks.water = {
       bpm: 92,
       length: len,
       loopStart: 0,
-      echoWet: 0.52,
+      echoWet: 0.54,
       echoTime: 0.36,
+      echoTimeL: 0.235,
+      echoTimeR: 0.325,
+      echoFeedback: 0.42,
       voices: [
         { inst: 'strings', events: buildVoiceMap(strings, len) },
         { inst: 'harp', events: buildVoiceMap(harp, len) },
@@ -468,19 +485,24 @@ function createTracks() {
       );
     }
 
+    // Driving hypnotic magma-forge tribal percussion (congas, bongos, shakers, woodblock, toms)
     const drums = expandDrums([
-      { pattern: 'K..K..K.K.T.K..T', vel: 0.62 },
-      { pattern: '....S.......S...', vel: 0.54 },
-      { pattern: '..M..B.M..M..BB.', vel: 0.44 },
-      { pattern: 'H.H.H.H.H.H.H.O.', vel: 0.28 },
+      { pattern: 'K..K..K.K.T.K..T', vel: 0.60 },
+      { pattern: '....S.......S...', vel: 0.52 },
+      { pattern: '..b..B.G..b..BBG', vel: 0.46 },
+      { pattern: 'X.x.X.x.X.x.X.O.', vel: 0.30 },
+      { pattern: '..W.......W.....', vel: 0.24 },
     ], len);
 
     tracks.fire = {
       bpm: 132,
       length: len,
       loopStart: 0,
-      echoWet: 0.24,
+      echoWet: 0.28,
       echoTime: 0.22,
+      echoTimeL: 0.165,
+      echoTimeR: 0.225,
+      echoFeedback: 0.31,
       voices: [
         { inst: 'bass', events: buildVoiceMap(bass, len) },
         { inst: 'marimba', events: buildVoiceMap(marimba, len) },
@@ -539,10 +561,27 @@ function createTracks() {
       );
     }
 
+    const strings = expandPads([
+      // Dramatic boss harmony swells (Am -> F -> G -> E7 -> Am -> F -> Bb -> E7)
+      [0, ['A3', 'C4', 'E4'], 12, 0.16],
+      [12, ['G3', 'B3', 'D4'], 4, 0.15],
+      [16, ['F3', 'A3', 'C4'], 8, 0.16],
+      [24, ['G3', 'B3', 'D4'], 8, 0.17],
+      [32, ['F3', 'A3', 'C4'], 12, 0.18],
+      [44, ['G3', 'B3', 'D4'], 4, 0.17],
+      [48, ['E3', 'G#3', 'B3'], 16, 0.20],
+      [64, ['A3', 'C4', 'E4'], 16, 0.20],
+      [80, ['F3', 'A3', 'C4'], 8, 0.20],
+      [88, ['G3', 'B3', 'D4'], 8, 0.20],
+      [96, ['D3', 'F3', 'A3'], 8, 0.21],
+      [104, ['Bb2', 'D3', 'F3'], 8, 0.22],
+      [112, ['E3', 'G#3', 'B3'], 16, 0.23],
+    ]);
+
     const drums = expandDrums([
       { pattern: 'K..K..K.K..K.K..', vel: 0.66 },
       { pattern: '....S.......S..S', vel: 0.60 },
-      { pattern: 'H.H.H.H.H.H.H.O.', vel: 0.34 },
+      { pattern: 'H.H.H.H.H.H.H.O.', vel: 0.32 },
       { pattern: 'C...............', vel: 0.42, start: 0, end: 16 },
       { pattern: 'C...............', vel: 0.44, start: 64, end: 80 },
     ], len);
@@ -551,9 +590,13 @@ function createTracks() {
       bpm: 146,
       length: len,
       loopStart: 0,
-      echoWet: 0.22,
+      echoWet: 0.26,
       echoTime: 0.20,
+      echoTimeL: 0.155,
+      echoTimeR: 0.208,
+      echoFeedback: 0.29,
       voices: [
+        { inst: 'strings', events: buildVoiceMap(strings, len) },
         { inst: 'slapbass', events: buildVoiceMap(bass, len) },
         { inst: 'brass', events: buildVoiceMap(brass, len) },
         { inst: 'lead', events: buildVoiceMap(lead, len) },
@@ -581,6 +624,18 @@ function createTracks() {
       // Bar 7-8: astral climax cascade back to A7 -> Dm!
       [96, 'Bb5', 2, 0.74], [98, 'Ab5', 2, 0.70], [100, 'G5', 2, 0.70], [102, 'F5', 2, 0.68], [104, 'E5', 4, 0.74], [108, 'G5', 4, 0.74],
       [112, 'A5', 4, 0.76], [116, 'Bb5', 2, 0.74], [118, 'A5', 2, 0.72], [120, 'G5', 2, 0.70], [122, 'F5', 2, 0.70], [124, 'E5', 4, 0.74],
+    ];
+
+    // Dramatic heroic synth-brass harmony swells & stabs (Meridian Dance grandeur!)
+    const brass = [
+      [0, 'A4', 6, 0.44], [12, 'A4', 4, 0.44],
+      [16, 'D5', 6, 0.44], [24, 'E5', 6, 0.46],
+      [32, 'D5', 6, 0.46], [44, 'D5', 4, 0.44],
+      [48, 'G4', 6, 0.48], [56, 'A4', 6, 0.50],
+      [64, 'C5', 6, 0.48], [76, 'C5', 4, 0.46],
+      [80, 'F5', 6, 0.48], [88, 'G5', 6, 0.50],
+      [96, 'F5', 6, 0.50], [104, 'G5', 6, 0.52],
+      [112, 'E5', 8, 0.52], [120, 'C#5', 8, 0.50],
     ];
 
     // Shimmering rapid 16th-note Harp arpeggios cutting through the battle (Kikuta signature!)
@@ -638,7 +693,7 @@ function createTracks() {
     const drums = expandDrums([
       { pattern: 'K.K.K.K.K.K.K.KK', vel: 0.64 },
       { pattern: '....S.......S...', vel: 0.64 },
-      { pattern: 'H.H.H.H.H.H.H.H.', vel: 0.34 },
+      { pattern: 'H.H.H.H.H.H.H.H.', vel: 0.32 },
       { pattern: 'C...............', vel: 0.48, start: 0, end: 16 },
       { pattern: 'C...............', vel: 0.50, start: 64, end: 80 },
       { pattern: 'C.......C.......', vel: 0.46, start: 112, end: 128 },
@@ -648,11 +703,15 @@ function createTracks() {
       bpm: 160,
       length: len,
       loopStart: 0,
-      echoWet: 0.26,
+      echoWet: 0.30,
       echoTime: 0.19,
+      echoTimeL: 0.148,
+      echoTimeR: 0.198,
+      echoFeedback: 0.31,
       voices: [
         { inst: 'strings', events: buildVoiceMap(strings, len) },
-        { inst: 'bass', events: buildVoiceMap(bass, len) },
+        { inst: 'slapbass', events: buildVoiceMap(bass, len) },
+        { inst: 'brass', events: buildVoiceMap(brass, len) },
         { inst: 'harp', events: buildVoiceMap(harp, len) },
         { inst: 'lead', events: buildVoiceMap(lead, len) },
         { inst: 'drum', events: buildVoiceMap(drums, len) },
@@ -731,7 +790,7 @@ function createTracks() {
       ...expandDrums([
         { pattern: 'K.......K...K...', vel: 0.42, start: 32, end: 96 },
         { pattern: '....S.......S...', vel: 0.34, start: 32, end: 96 },
-        { pattern: '..H.H.H...H.H.O.', vel: 0.22, start: 32, end: 96 },
+        { pattern: '..X.x.X...X.x.O.', vel: 0.24, start: 32, end: 96 },
       ], len),
     ];
 
@@ -739,8 +798,11 @@ function createTracks() {
       bpm: 124,
       length: len,
       loopStart: 32,
-      echoWet: 0.38,
-      echoTime: 0.26,
+      echoWet: 0.40,
+      echoTime: 0.25,
+      echoTimeL: 0.185,
+      echoTimeR: 0.248,
+      echoFeedback: 0.35,
       voices: [
         { inst: 'strings', events: buildVoiceMap(strings, len) },
         { inst: 'bass', events: buildVoiceMap(bass, len) },
@@ -764,13 +826,19 @@ export class SoundEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
+    this.masterWarmth = null;
     this.compressor = null;
     this.musicBus = null;
+    this.musicWarmShelf = null;
     this.musicFilter = null;
     this.sfxBus = null;
     this.echoInput = null;
     this.echoDelay = null;
+    this.echoDelayL = null;
+    this.echoDelayR = null;
     this.echoFeedback = null;
+    this.echoFeedbackL = null;
+    this.echoFeedbackR = null;
     this.echoWetGain = null;
 
     this.whiteNoise = null;
@@ -791,6 +859,22 @@ export class SoundEngine {
 
     // Rate-limit timestamps for rapid UI/charge SFX
     this._lastSfxTime = new Map();
+  }
+
+  // Safe stereo panner helper (falls back to unity GainNode if StereoPannerNode unavailable)
+  _createPanner(pan = 0) {
+    const ctx = this.ctx;
+    if (!ctx) return null;
+    try {
+      if (typeof ctx.createStereoPanner === 'function') {
+        const panner = ctx.createStereoPanner();
+        panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), ctx.currentTime);
+        return panner;
+      }
+    } catch (_) { /* fall through to unity GainNode */ }
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(1.0, ctx.currentTime);
+    return g;
   }
 
   // --------------------------------------------------------------------------
@@ -839,59 +923,107 @@ export class SoundEngine {
   _setupGraph() {
     const ctx = this.ctx;
     if (!ctx) return;
+    const now = ctx.currentTime;
 
     // Dynamics compressor to keep layered 16-bit audio warm & punchy without clipping
     this.compressor = ctx.createDynamicsCompressor();
-    this.compressor.threshold.setValueAtTime(-14, ctx.currentTime);
-    this.compressor.knee.setValueAtTime(14, ctx.currentTime);
-    this.compressor.ratio.setValueAtTime(4, ctx.currentTime);
-    this.compressor.attack.setValueAtTime(0.005, ctx.currentTime);
-    this.compressor.release.setValueAtTime(0.16, ctx.currentTime);
+    this.compressor.threshold.setValueAtTime(-14, now);
+    this.compressor.knee.setValueAtTime(16, now);
+    this.compressor.ratio.setValueAtTime(3.6, now);
+    this.compressor.attack.setValueAtTime(0.006, now);
+    this.compressor.release.setValueAtTime(0.18, now);
+
+    // Gentle SPC700 master warmth filter (soft roll-off above ~7.5 kHz so oscillators never sound harsh or plastic)
+    this.masterWarmth = ctx.createBiquadFilter();
+    this.masterWarmth.type = 'lowpass';
+    this.masterWarmth.frequency.setValueAtTime(7500, now);
+    this.masterWarmth.Q.setValueAtTime(0.55, now);
 
     this.masterGain = ctx.createGain();
-    this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.volume, ctx.currentTime);
+    this.masterGain.gain.setValueAtTime(this.muted ? 0 : this.volume, now);
 
-    this.compressor.connect(this.masterGain);
+    this.compressor.connect(this.masterWarmth);
+    this.masterWarmth.connect(this.masterGain);
     this.masterGain.connect(ctx.destination);
 
-    // Music bus with warm SNES S-DSP 32kHz-inspired lowpass coloration
+    // Music bus with warm Super Famicom analog body + S-DSP 32kHz-inspired lowpass coloration
     this.musicBus = ctx.createGain();
-    this.musicBus.gain.setValueAtTime(0.54, ctx.currentTime);
+    this.musicBus.gain.setValueAtTime(0.56, now);
+
+    this.musicWarmShelf = ctx.createBiquadFilter();
+    this.musicWarmShelf.type = 'lowshelf';
+    this.musicWarmShelf.frequency.setValueAtTime(240, now);
+    this.musicWarmShelf.gain.setValueAtTime(1.8, now);
+
     this.musicFilter = ctx.createBiquadFilter();
     this.musicFilter.type = 'lowpass';
-    this.musicFilter.frequency.setValueAtTime(8800, ctx.currentTime);
-    this.musicFilter.Q.setValueAtTime(0.6, ctx.currentTime);
+    this.musicFilter.frequency.setValueAtTime(7400, now);
+    this.musicFilter.Q.setValueAtTime(0.55, now);
 
-    this.musicBus.connect(this.musicFilter);
+    this.musicBus.connect(this.musicWarmShelf);
+    this.musicWarmShelf.connect(this.musicFilter);
     this.musicFilter.connect(this.compressor);
 
-    // Classic SNES S-DSP Echo bus (filtered feedback delay)
+    // Lush Dual-Tap Stereo-Panned SNES SPC700 Echo Bus (cross-fed L ~185ms / R ~245ms through warm 2400 Hz LPF)
     this.echoInput = ctx.createGain();
-    this.echoInput.gain.setValueAtTime(1.0, ctx.currentTime);
+    this.echoInput.gain.setValueAtTime(1.0, now);
 
-    this.echoDelay = ctx.createDelay(1.0);
-    this.echoDelay.delayTime.setValueAtTime(0.26, ctx.currentTime);
+    // Gentle high-pass before delay loop keeps stereo echo airy without bass mud
+    const echoHP = ctx.createBiquadFilter();
+    echoHP.type = 'highpass';
+    echoHP.frequency.setValueAtTime(165, now);
+    echoHP.Q.setValueAtTime(0.6, now);
+    this.echoInput.connect(echoHP);
 
-    const echoTone = ctx.createBiquadFilter();
-    echoTone.type = 'lowpass';
-    echoTone.frequency.setValueAtTime(2400, ctx.currentTime);
+    this.echoDelayL = ctx.createDelay(1.0);
+    this.echoDelayL.delayTime.setValueAtTime(0.185, now);
+    this.echoDelayR = ctx.createDelay(1.0);
+    this.echoDelayR.delayTime.setValueAtTime(0.245, now);
+    this.echoDelay = this.echoDelayL; // backward-compatible alias
 
-    this.echoFeedback = ctx.createGain();
-    this.echoFeedback.gain.setValueAtTime(0.34, ctx.currentTime);
+    const echoToneL = ctx.createBiquadFilter();
+    echoToneL.type = 'lowpass';
+    echoToneL.frequency.setValueAtTime(2400, now);
+    echoToneL.Q.setValueAtTime(0.7, now);
+
+    const echoToneR = ctx.createBiquadFilter();
+    echoToneR.type = 'lowpass';
+    echoToneR.frequency.setValueAtTime(2320, now);
+    echoToneR.Q.setValueAtTime(0.7, now);
+
+    this.echoFeedbackL = ctx.createGain();
+    this.echoFeedbackL.gain.setValueAtTime(0.34, now);
+    this.echoFeedbackR = ctx.createGain();
+    this.echoFeedbackR.gain.setValueAtTime(0.34, now);
+    this.echoFeedback = this.echoFeedbackL; // backward-compatible alias
+
+    const echoPanL = this._createPanner(-0.58);
+    const echoPanR = this._createPanner(0.58);
 
     this.echoWetGain = ctx.createGain();
-    this.echoWetGain.gain.setValueAtTime(0.34, ctx.currentTime);
+    this.echoWetGain.gain.setValueAtTime(0.36, now);
 
-    this.echoInput.connect(this.echoDelay);
-    this.echoDelay.connect(echoTone);
-    echoTone.connect(this.echoFeedback);
-    this.echoFeedback.connect(this.echoDelay);
-    echoTone.connect(this.echoWetGain);
+    // Left tap chain + cross-feedback L -> R
+    echoHP.connect(this.echoDelayL);
+    this.echoDelayL.connect(echoToneL);
+    echoToneL.connect(this.echoFeedbackL);
+    this.echoFeedbackL.connect(this.echoDelayR);
+    echoToneL.connect(echoPanL);
+    echoPanL.connect(this.echoWetGain);
+
+    // Right tap chain + cross-feedback R -> L
+    echoHP.connect(this.echoDelayR);
+    this.echoDelayR.connect(echoToneR);
+    echoToneR.connect(this.echoFeedbackR);
+    this.echoFeedbackR.connect(this.echoDelayL);
+    echoToneR.connect(echoPanR);
+    echoPanR.connect(this.echoWetGain);
+
     this.echoWetGain.connect(this.musicFilter);
 
-    // Crisp SFX bus routed directly into compressor
+    // Crisp SFX bus routed into compressor & master warmth filter
     this.sfxBus = ctx.createGain();
-    this.sfxBus.gain.setValueAtTime(0.76, ctx.currentTime);
+    this.sfxBus.gain.setValueAtTime(0.78, now);
     this.sfxBus.connect(this.compressor);
 
     // Pre-generate reusable noise buffers
@@ -1079,10 +1211,18 @@ export class SoundEngine {
 
     this._activeTrackGain = trackGain;
 
-    // Tune SNES S-DSP echo to complement the track's tempo & mood
-    if (this.echoDelay && this.echoWetGain) {
-      this.echoDelay.delayTime.setTargetAtTime(track.echoTime || 0.26, now, 0.08);
-      this.echoWetGain.gain.setTargetAtTime(track.echoWet !== undefined ? track.echoWet : 0.32, now, 0.08);
+    // Tune dual-tap stereo SNES SPC700 echo to complement the track's tempo & mood
+    if (this.echoDelayL && this.echoDelayR && this.echoWetGain) {
+      const baseTime = track.echoTime || 0.25;
+      const tL = track.echoTimeL !== undefined ? track.echoTimeL : Math.max(0.11, baseTime * 0.74);
+      const tR = track.echoTimeR !== undefined ? track.echoTimeR : Math.max(0.15, baseTime * 0.98);
+      const fb = track.echoFeedback !== undefined ? track.echoFeedback : 0.34;
+      const wet = track.echoWet !== undefined ? track.echoWet : 0.34;
+      this.echoDelayL.delayTime.setTargetAtTime(tL, now, 0.08);
+      this.echoDelayR.delayTime.setTargetAtTime(tR, now, 0.08);
+      if (this.echoFeedbackL) this.echoFeedbackL.gain.setTargetAtTime(fb, now, 0.08);
+      if (this.echoFeedbackR) this.echoFeedbackR.gain.setTargetAtTime(fb, now, 0.08);
+      this.echoWetGain.gain.setTargetAtTime(wet, now, 0.08);
     }
 
     this._currentStep = 0;
@@ -1135,7 +1275,7 @@ export class SoundEngine {
   }
 
   // --------------------------------------------------------------------------
-  // 16-Bit SNES Instrument Synthesizers
+  // 16-Bit SNES SPC700 Acoustic Instrument Synthesizers
   // --------------------------------------------------------------------------
 
   _connectEcho(node, sendAmount, destNode = null) {
@@ -1162,486 +1302,857 @@ export class SoundEngine {
     }
   }
 
-  // Warm Breathy Pan Flute / Ocarina (Triangle + soft 2nd harmonic + breath chiff + vibrato + echo)
+  // Expressive Breathy Pan Flute / Ocarina
+  // 35ms smooth breathy attack, subtle 0.985x->1.0x pitch scoop, delayed warm vibrato, pink-noise chiff, octave-sub warmth
   _voiceFlute(freq, time, dur, vel, dest) {
     const ctx = this.ctx;
-    const end = time + dur + 0.14;
+    const safeDur = Math.max(0.05, dur);
+    const attack = Math.min(0.035, safeDur * 0.35);
+    const scoopDur = Math.min(0.042, safeDur * 0.38);
+    const end = time + safeDur + 0.16;
 
     const env = ctx.createGain();
     const peak = vel * 0.24;
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(peak, time + Math.min(0.045, dur * 0.25));
-    env.gain.setValueAtTime(peak * 0.88, time + Math.max(0.05, dur * 0.85));
+    env.gain.linearRampToValueAtTime(peak, time + attack);
+    env.gain.setValueAtTime(peak * 0.88, time + Math.max(attack + 0.005, safeDur * 0.86));
     env.gain.exponentialRampToValueAtTime(0.0001, end);
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(Math.min(3400, freq * 3.8), time);
-    filter.Q.setValueAtTime(0.8, time);
+    const fLow = Math.max(300, Math.min(2200, freq * 2.2));
+    const fHigh = Math.max(400, Math.min(3200, freq * 3.5));
+    filter.frequency.setValueAtTime(fLow, time);
+    filter.frequency.linearRampToValueAtTime(fHigh, time + attack * 1.4);
+    filter.Q.setValueAtTime(0.75, time);
 
+    // Warm main triangle voice with upward onset pitch scoop (0.985x -> 1.0x)
     const osc1 = ctx.createOscillator();
     osc1.type = 'triangle';
-    osc1.frequency.setValueAtTime(freq, time);
+    osc1.frequency.setValueAtTime(Math.max(20, freq * 0.985), time);
+    osc1.frequency.exponentialRampToValueAtTime(Math.max(20, freq), time + scoopDur);
 
+    // Octave-sub warmth (adds woody acoustic resonance beneath the pan flute)
+    const oscSub = ctx.createOscillator();
+    oscSub.type = 'sine';
+    oscSub.frequency.setValueAtTime(Math.max(20, freq * 0.5 * 0.985), time);
+    oscSub.frequency.exponentialRampToValueAtTime(Math.max(20, freq * 0.5), time + scoopDur);
+    const subGain = ctx.createGain();
+    subGain.gain.setValueAtTime(0.17, time);
+
+    // Airy 2nd harmonic overtone
     const osc2 = ctx.createOscillator();
     osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(freq * 2, time);
+    osc2.frequency.setValueAtTime(Math.max(20, freq * 2 * 0.985), time);
+    osc2.frequency.exponentialRampToValueAtTime(Math.max(20, freq * 2), time + scoopDur);
     const osc2Gain = ctx.createGain();
-    osc2Gain.gain.setValueAtTime(0.14, time);
+    osc2Gain.gain.setValueAtTime(0.11, time);
 
-    // Gentle delayed vibrato
+    // Warm delayed vibrato LFO (stays pure during onset scoop, blooms smoothly on sustain)
     const lfo = ctx.createOscillator();
     lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(5.5, time);
+    lfo.frequency.setValueAtTime(5.4, time);
     const lfoGain = ctx.createGain();
+    const vibDelay = time + Math.min(0.055, safeDur * 0.25);
+    const vibFull = time + Math.min(0.20, Math.max(0.08, safeDur * 0.65));
     lfoGain.gain.setValueAtTime(0.0, time);
-    lfoGain.gain.linearRampToValueAtTime(freq * 0.0075, time + Math.min(0.16, dur * 0.5));
+    lfoGain.gain.setValueAtTime(0.0, vibDelay);
+    lfoGain.gain.linearRampToValueAtTime(freq * 0.0085, vibFull);
     lfo.connect(lfoGain);
     lfoGain.connect(osc1.frequency);
     lfoGain.connect(osc2.frequency);
 
+    const pan = this._createPanner(0.08);
     osc1.connect(filter);
+    oscSub.connect(subGain);
+    subGain.connect(filter);
     osc2.connect(osc2Gain);
     osc2Gain.connect(filter);
     filter.connect(env);
-    env.connect(dest);
-    this._connectEcho(env, 0.45, dest);
+    env.connect(pan);
+    pan.connect(dest);
+    this._connectEcho(pan, 0.48, dest);
 
-    // Subtle breathy chiff on note attack
+    // Soft pink-noise breath chiff on note onset
     if (this.pinkNoise) {
       const breath = ctx.createBufferSource();
       breath.buffer = this.pinkNoise;
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(Math.min(3600, freq * 2.2), time);
-      bp.Q.setValueAtTime(2.5, time);
+      bp.frequency.setValueAtTime(Math.min(3400, freq * 2.15), time);
+      bp.Q.setValueAtTime(2.4, time);
       const bEnv = ctx.createGain();
       bEnv.gain.setValueAtTime(0.0001, time);
-      bEnv.gain.linearRampToValueAtTime(vel * 0.07, time + 0.014);
-      bEnv.gain.exponentialRampToValueAtTime(0.0001, time + 0.065);
+      bEnv.gain.linearRampToValueAtTime(vel * 0.075, time + 0.016);
+      bEnv.gain.exponentialRampToValueAtTime(0.0001, time + 0.078);
       breath.connect(bp);
       bp.connect(bEnv);
-      bEnv.connect(dest);
-      breath.start(time, Math.random() * 0.8, 0.08);
+      bEnv.connect(pan);
+      breath.start(time, Math.random() * 0.8, 0.095);
     }
 
     osc1.start(time);
+    oscSub.start(time);
     osc2.start(time);
     lfo.start(time);
     osc1.stop(end + 0.02);
+    oscSub.stop(end + 0.02);
     osc2.stop(end + 0.02);
     lfo.stop(end + 0.02);
   }
 
-  // Shimmering Celtic Harp pluck
+  // Lush Celtic Harp — dual slightly detuned triangle+sine pluck with silky resonance decay & high-register shimmer
   _voiceHarp(freq, time, dur, vel, dest) {
     const ctx = this.ctx;
-    const decay = Math.max(0.32, Math.min(1.05, dur + 0.25));
+    const decay = Math.max(0.38, Math.min(1.22, dur + 0.34));
     const end = time + decay;
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(vel * 0.24, time + 0.005);
+    env.gain.linearRampToValueAtTime(vel * 0.23, time + 0.004);
+    env.gain.exponentialRampToValueAtTime(vel * 0.085, time + Math.min(0.18, decay * 0.35));
     env.gain.exponentialRampToValueAtTime(0.0001, end);
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(Math.min(5200, freq * 6.5), time);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(520, freq * 1.6), time + Math.min(0.24, decay * 0.55));
+    filter.frequency.setValueAtTime(Math.min(5400, freq * 6.0), time);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(480, freq * 1.45), time + Math.min(0.28, decay * 0.55));
+    filter.Q.setValueAtTime(1.1, time);
 
+    // Dual slightly detuned triangle + sine string body
     const osc1 = ctx.createOscillator();
     osc1.type = 'triangle';
     osc1.frequency.setValueAtTime(freq, time);
+    osc1.detune.setValueAtTime(-3.5, time);
 
     const osc2 = ctx.createOscillator();
-    osc2.type = 'sawtooth';
-    osc2.frequency.setValueAtTime(freq * 2, time);
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq, time);
+    osc2.detune.setValueAtTime(3.5, time);
     const osc2Gain = ctx.createGain();
-    osc2Gain.gain.setValueAtTime(0.16, time);
-    osc2Gain.gain.exponentialRampToValueAtTime(0.01, time + 0.14);
+    osc2Gain.gain.setValueAtTime(0.72, time);
+
+    // Delicate octave & 12th high-register pluck shimmer
+    const shim2 = ctx.createOscillator();
+    shim2.type = 'sine';
+    shim2.frequency.setValueAtTime(freq * 2, time);
+    const shim2Gain = ctx.createGain();
+    shim2Gain.gain.setValueAtTime(0.22, time);
+    shim2Gain.gain.exponentialRampToValueAtTime(0.004, time + Math.min(0.17, decay * 0.45));
+
+    const shim3 = ctx.createOscillator();
+    shim3.type = 'sine';
+    shim3.frequency.setValueAtTime(freq * 3, time);
+    const shim3Gain = ctx.createGain();
+    const hiBoost = freq > 440 ? 0.085 : 0.055;
+    shim3Gain.gain.setValueAtTime(hiBoost, time);
+    shim3Gain.gain.exponentialRampToValueAtTime(0.002, time + Math.min(0.095, decay * 0.3));
+
+    // Gentle pitch-mapped stereo spread across the harp strings
+    const panVal = Math.max(-0.28, Math.min(0.28, ((freq - 380) / 700) * 0.28));
+    const pan = this._createPanner(panVal);
 
     osc1.connect(filter);
     osc2.connect(osc2Gain);
     osc2Gain.connect(filter);
+    shim2.connect(shim2Gain);
+    shim2Gain.connect(filter);
+    shim3.connect(shim3Gain);
+    shim3Gain.connect(filter);
     filter.connect(env);
-    env.connect(dest);
-    this._connectEcho(env, 0.50, dest);
+    env.connect(pan);
+    pan.connect(dest);
+    this._connectEcho(pan, 0.54, dest);
 
     osc1.start(time);
     osc2.start(time);
+    shim2.start(time);
+    shim3.start(time);
     osc1.stop(end + 0.02);
     osc2.stop(end + 0.02);
+    shim2.stop(end + 0.02);
+    shim3.stop(end + 0.02);
   }
 
-  // Woody Marimba / Kalimba
+  // Round Woody Resonant Marimba / Kalimba (Rosewood fundamental + 4th & bar overtones + soft mallet tap)
   _voiceMarimba(freq, time, dur, vel, dest) {
     const ctx = this.ctx;
-    const decay = Math.max(0.14, Math.min(0.32, dur * 1.1));
+    const decay = Math.max(0.15, Math.min(0.36, dur * 1.15));
     const end = time + decay;
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(vel * 0.26, time + 0.003);
+    env.gain.linearRampToValueAtTime(vel * 0.25, time + 0.003);
     env.gain.exponentialRampToValueAtTime(0.0001, end);
 
+    // Warm fundamental with tiny mallet strike pitch transient
     const osc = ctx.createOscillator();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, time);
+    osc.frequency.setValueAtTime(freq * 1.012, time);
+    osc.frequency.exponentialRampToValueAtTime(freq, time + 0.009);
 
-    // Classic marimba woody 4th-harmonic mallet overtone
-    const overtone = ctx.createOscillator();
-    overtone.type = 'sine';
-    overtone.frequency.setValueAtTime(freq * 3.98, time);
-    const otGain = ctx.createGain();
-    otGain.gain.setValueAtTime(vel * 0.11, time);
-    otGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.032);
+    // Round mahogany body warmth
+    const woodBody = ctx.createOscillator();
+    woodBody.type = 'triangle';
+    woodBody.frequency.setValueAtTime(freq, time);
+    const bodyFilt = ctx.createBiquadFilter();
+    bodyFilt.type = 'lowpass';
+    bodyFilt.frequency.setValueAtTime(Math.min(2400, freq * 2.4), time);
+    const bodyGain = ctx.createGain();
+    bodyGain.gain.setValueAtTime(0.24, time);
+
+    // Classic acoustic marimba 4th-harmonic mallet overtone
+    const ot4 = ctx.createOscillator();
+    ot4.type = 'sine';
+    ot4.frequency.setValueAtTime(freq * 3.98, time);
+    const ot4Gain = ctx.createGain();
+    ot4Gain.gain.setValueAtTime(vel * 0.125, time);
+    ot4Gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.038);
+
+    // Subtle kalimba/wood-bar resonant partial
+    const otBar = ctx.createOscillator();
+    otBar.type = 'sine';
+    otBar.frequency.setValueAtTime(freq * 2.756, time);
+    const otBarGain = ctx.createGain();
+    otBarGain.gain.setValueAtTime(vel * 0.055, time);
+    otBarGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.024);
+
+    const panVal = Math.max(-0.24, Math.min(0.18, ((freq - 440) / 650) * 0.22 - 0.05));
+    const pan = this._createPanner(panVal);
 
     osc.connect(env);
-    overtone.connect(otGain);
-    otGain.connect(dest);
-    env.connect(dest);
-    this._connectEcho(env, 0.20, dest);
+    woodBody.connect(bodyFilt);
+    bodyFilt.connect(bodyGain);
+    bodyGain.connect(env);
+    ot4.connect(ot4Gain);
+    ot4Gain.connect(pan);
+    otBar.connect(otBarGain);
+    otBarGain.connect(pan);
+    env.connect(pan);
+    pan.connect(dest);
+    this._connectEcho(pan, 0.26, dest);
+
+    // Soft acoustic wooden mallet tap transient
+    if (this.pinkNoise) {
+      const tap = ctx.createBufferSource();
+      tap.buffer = this.pinkNoise;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(Math.min(2600, freq * 2.2), time);
+      bp.Q.setValueAtTime(2.0, time);
+      const tEnv = ctx.createGain();
+      tEnv.gain.setValueAtTime(vel * 0.08, time);
+      tEnv.gain.exponentialRampToValueAtTime(0.0001, time + 0.014);
+      tap.connect(bp);
+      bp.connect(tEnv);
+      tEnv.connect(pan);
+      tap.start(time, Math.random() * 0.7, 0.02);
+    }
 
     osc.start(time);
-    overtone.start(time);
+    woodBody.start(time);
+    ot4.start(time);
+    otBar.start(time);
     osc.stop(end + 0.02);
-    overtone.stop(time + 0.045);
+    woodBody.stop(end + 0.02);
+    ot4.stop(time + 0.05);
+    otBar.stop(time + 0.035);
   }
 
-  // Crystalline Water Bell / Celesta
+  // Crystalline Water Bell / Celesta (warm detuned sine pair + glassy partials + stereo sparkle)
   _voiceBell(freq, time, dur, vel, dest) {
     const ctx = this.ctx;
-    const decay = Math.max(0.55, Math.min(1.4, dur + 0.45));
+    const decay = Math.max(0.58, Math.min(1.45, dur + 0.48));
     const end = time + decay;
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(vel * 0.20, time + 0.004);
+    env.gain.linearRampToValueAtTime(vel * 0.19, time + 0.004);
     env.gain.exponentialRampToValueAtTime(0.0001, end);
 
     const osc1 = ctx.createOscillator();
     osc1.type = 'sine';
     osc1.frequency.setValueAtTime(freq, time);
+    osc1.detune.setValueAtTime(-2.5, time);
+
+    const osc1b = ctx.createOscillator();
+    osc1b.type = 'sine';
+    osc1b.frequency.setValueAtTime(freq, time);
+    osc1b.detune.setValueAtTime(2.5, time);
+    const o1bGain = ctx.createGain();
+    o1bGain.gain.setValueAtTime(0.55, time);
 
     const osc2 = ctx.createOscillator();
     osc2.type = 'sine';
     osc2.frequency.setValueAtTime(freq * 2.996, time);
     const o2Gain = ctx.createGain();
-    o2Gain.gain.setValueAtTime(0.24, time);
+    o2Gain.gain.setValueAtTime(0.22, time);
     o2Gain.gain.exponentialRampToValueAtTime(0.001, time + decay * 0.45);
 
     const osc3 = ctx.createOscillator();
     osc3.type = 'triangle';
     osc3.frequency.setValueAtTime(freq * 2.0, time);
     const o3Gain = ctx.createGain();
-    o3Gain.gain.setValueAtTime(0.14, time);
+    o3Gain.gain.setValueAtTime(0.13, time);
     o3Gain.gain.exponentialRampToValueAtTime(0.001, time + decay * 0.65);
 
+    const panVal = Math.max(-0.28, Math.min(0.28, ((freq - 800) / 1000) * 0.25 + 0.12));
+    const pan = this._createPanner(panVal);
+
     osc1.connect(env);
+    osc1b.connect(o1bGain);
+    o1bGain.connect(env);
     osc2.connect(o2Gain);
     o2Gain.connect(env);
     osc3.connect(o3Gain);
     o3Gain.connect(env);
 
-    env.connect(dest);
-    this._connectEcho(env, 0.58, dest);
+    env.connect(pan);
+    pan.connect(dest);
+    this._connectEcho(pan, 0.58, dest);
 
     osc1.start(time);
+    osc1b.start(time);
     osc2.start(time);
     osc3.start(time);
     osc1.stop(end + 0.02);
+    osc1b.stop(end + 0.02);
     osc2.stop(end + 0.02);
     osc3.stop(end + 0.02);
   }
 
-  // Warm Filtered SNES Strings Pad (detuned dual sawtooth)
+  // Warm Strings / Choir Pad — soft detuned 3-voice filtered saw/triangle swell with 120ms lush attack & stereo spread
   _voiceStrings(freq, time, dur, vel, dest) {
     const ctx = this.ctx;
-    const attack = Math.min(0.18, dur * 0.3);
-    const release = 0.28;
-    const end = time + dur + release;
+    const safeDur = Math.max(0.08, dur);
+    const attack = Math.min(0.12, safeDur * 0.45);
+    const release = 0.36;
+    const end = time + safeDur + release;
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
     env.gain.linearRampToValueAtTime(vel * 0.14, time + attack);
-    env.gain.setValueAtTime(vel * 0.13, time + Math.max(attack, dur));
+    env.gain.setValueAtTime(vel * 0.132, time + Math.max(attack + 0.01, safeDur));
     env.gain.exponentialRampToValueAtTime(0.0001, end);
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1450, time);
-    filter.frequency.linearRampToValueAtTime(2150, time + attack * 1.5);
-    filter.frequency.linearRampToValueAtTime(1350, end);
-    filter.Q.setValueAtTime(0.7, time);
+    filter.frequency.setValueAtTime(1150, time);
+    filter.frequency.linearRampToValueAtTime(2050, time + Math.min(safeDur * 0.7, attack * 2.2));
+    filter.frequency.linearRampToValueAtTime(1120, end);
+    filter.Q.setValueAtTime(0.8, time);
 
-    const osc1 = ctx.createOscillator();
-    osc1.type = 'sawtooth';
-    osc1.frequency.setValueAtTime(freq, time);
-    osc1.detune.setValueAtTime(-6, time);
+    // 3-voice lush stereo choir/string ensemble: Left Saw (-9c), Center Triangle (warm choir core), Right Saw (+9c)
+    const oscL = ctx.createOscillator();
+    oscL.type = 'sawtooth';
+    oscL.frequency.setValueAtTime(freq, time);
+    oscL.detune.setValueAtTime(-9, time);
+    const gainL = ctx.createGain();
+    gainL.gain.setValueAtTime(0.38, time);
+    const panL = this._createPanner(-0.42);
 
-    const osc2 = ctx.createOscillator();
-    osc2.type = 'sawtooth';
-    osc2.frequency.setValueAtTime(freq, time);
-    osc2.detune.setValueAtTime(6, time);
+    const oscC = ctx.createOscillator();
+    oscC.type = 'triangle';
+    oscC.frequency.setValueAtTime(freq, time);
+    const gainC = ctx.createGain();
+    gainC.gain.setValueAtTime(0.58, time);
 
-    osc1.connect(filter);
-    osc2.connect(filter);
+    const oscR = ctx.createOscillator();
+    oscR.type = 'sawtooth';
+    oscR.frequency.setValueAtTime(freq, time);
+    oscR.detune.setValueAtTime(9, time);
+    const gainR = ctx.createGain();
+    gainR.gain.setValueAtTime(0.38, time);
+    const panR = this._createPanner(0.42);
+
+    oscL.connect(gainL);
+    gainL.connect(panL);
+    panL.connect(filter);
+
+    oscC.connect(gainC);
+    gainC.connect(filter);
+
+    oscR.connect(gainR);
+    gainR.connect(panR);
+    panR.connect(filter);
+
     filter.connect(env);
     env.connect(dest);
-    this._connectEcho(env, 0.36, dest);
+    this._connectEcho(env, 0.42, dest);
 
-    osc1.start(time);
-    osc2.start(time);
-    osc1.stop(end + 0.02);
-    osc2.stop(end + 0.02);
+    oscL.start(time);
+    oscC.start(time);
+    oscR.start(time);
+    oscL.stop(end + 0.02);
+    oscC.stop(end + 0.02);
+    oscR.stop(end + 0.02);
   }
 
-  // Heroic 16-bit Synth Brass (Saw + Square with punchy filter swell)
+  // Heroic Warm 16-bit SNES Synth Brass (detuned stereo saws + warm triangle core + sub-octave swell, zero ear fatigue)
   _voiceBrass(freq, time, dur, vel, dest) {
     const ctx = this.ctx;
-    const end = time + dur + 0.09;
+    const safeDur = Math.max(0.05, dur);
+    const end = time + safeDur + 0.11;
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(vel * 0.21, time + 0.018);
-    env.gain.setValueAtTime(vel * 0.17, time + Math.max(0.025, dur * 0.85));
+    env.gain.linearRampToValueAtTime(vel * 0.20, time + 0.022);
+    env.gain.setValueAtTime(vel * 0.17, time + Math.max(0.03, safeDur * 0.85));
     env.gain.exponentialRampToValueAtTime(0.0001, end);
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(650, time);
-    filter.frequency.exponentialRampToValueAtTime(Math.min(4200, freq * 5.2), time + 0.045);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(1000, freq * 2.4), time + dur + 0.05);
-    filter.Q.setValueAtTime(1.4, time);
+    filter.frequency.setValueAtTime(580, time);
+    filter.frequency.exponentialRampToValueAtTime(Math.min(3500, Math.max(1200, freq * 4.5)), time + 0.048);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(920, freq * 2.2), time + safeDur + 0.06);
+    filter.Q.setValueAtTime(1.2, time);
 
     const osc1 = ctx.createOscillator();
     osc1.type = 'sawtooth';
     osc1.frequency.setValueAtTime(freq, time);
-    osc1.detune.setValueAtTime(-4, time);
-
-    const osc2 = ctx.createOscillator();
-    osc2.type = 'square';
-    osc2.frequency.setValueAtTime(freq, time);
-    osc2.detune.setValueAtTime(4, time);
-    const o2Gain = ctx.createGain();
-    o2Gain.gain.setValueAtTime(0.42, time);
-
-    osc1.connect(filter);
-    osc2.connect(o2Gain);
-    o2Gain.connect(filter);
-    filter.connect(env);
-    env.connect(dest);
-    this._connectEcho(env, 0.26, dest);
-
-    osc1.start(time);
-    osc2.start(time);
-    osc1.stop(end + 0.02);
-    osc2.stop(end + 0.02);
-  }
-
-  // Urgent SNES Boss Heroic Lead (bright pulse/saw blend with expressive vibrato)
-  _voiceLead(freq, time, dur, vel, dest) {
-    const ctx = this.ctx;
-    const end = time + dur + 0.08;
-
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(vel * 0.20, time + 0.01);
-    env.gain.setValueAtTime(vel * 0.16, time + Math.max(0.02, dur * 0.85));
-    env.gain.exponentialRampToValueAtTime(0.0001, end);
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(Math.min(4800, freq * 4.5), time);
-    filter.Q.setValueAtTime(1.5, time);
-
-    const osc1 = ctx.createOscillator();
-    osc1.type = 'square';
-    osc1.frequency.setValueAtTime(freq, time);
+    osc1.detune.setValueAtTime(-7, time);
+    const pan1 = this._createPanner(-0.20);
 
     const osc2 = ctx.createOscillator();
     osc2.type = 'sawtooth';
     osc2.frequency.setValueAtTime(freq, time);
     osc2.detune.setValueAtTime(7, time);
+    const pan2 = this._createPanner(0.20);
     const o2Gain = ctx.createGain();
-    o2Gain.gain.setValueAtTime(0.55, time);
+    o2Gain.gain.setValueAtTime(0.85, time);
 
-    const lfo = ctx.createOscillator();
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(6.2, time);
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.setValueAtTime(0, time);
-    lfoGain.gain.linearRampToValueAtTime(freq * 0.008, time + 0.09);
-    lfo.connect(lfoGain);
-    lfoGain.connect(osc1.frequency);
-    lfoGain.connect(osc2.frequency);
+    const core = ctx.createOscillator();
+    core.type = 'triangle';
+    core.frequency.setValueAtTime(freq, time);
+    const coreGain = ctx.createGain();
+    coreGain.gain.setValueAtTime(0.40, time);
 
-    osc1.connect(filter);
+    // Subtle orchestral sub-octave warmth
+    const sub = ctx.createOscillator();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(Math.max(20, freq * 0.5), time);
+    const subGain = ctx.createGain();
+    subGain.gain.setValueAtTime(0.15, time);
+
+    osc1.connect(pan1);
+    pan1.connect(filter);
     osc2.connect(o2Gain);
-    o2Gain.connect(filter);
+    o2Gain.connect(pan2);
+    pan2.connect(filter);
+    core.connect(coreGain);
+    coreGain.connect(filter);
+    sub.connect(subGain);
+    subGain.connect(filter);
+
     filter.connect(env);
     env.connect(dest);
-    this._connectEcho(env, 0.28, dest);
+    this._connectEcho(env, 0.30, dest);
 
     osc1.start(time);
     osc2.start(time);
-    lfo.start(time);
+    core.start(time);
+    sub.start(time);
     osc1.stop(end + 0.02);
     osc2.stop(end + 0.02);
-    lfo.stop(end + 0.02);
+    core.stop(end + 0.02);
+    sub.stop(end + 0.02);
   }
 
-  // Punchy 16-bit Synth Bass & Groovy Slap Bass
-  _voiceBass(freq, time, dur, vel, dest, slap) {
+  // Heroic SNES Boss Brassy Lead — lush detuned stereo saws + warm triangle core + singing vibrato (zero harshness)
+  _voiceLead(freq, time, dur, vel, dest) {
     const ctx = this.ctx;
-    const end = time + dur + 0.04;
+    const safeDur = Math.max(0.05, dur);
+    const end = time + safeDur + 0.10;
+    const scoopDur = Math.min(0.020, safeDur * 0.25);
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(vel * 0.30, time + 0.006);
-    env.gain.exponentialRampToValueAtTime(vel * 0.16, time + Math.min(0.11, dur));
+    env.gain.linearRampToValueAtTime(vel * 0.185, time + 0.012);
+    env.gain.setValueAtTime(vel * 0.155, time + Math.max(0.02, safeDur * 0.85));
     env.gain.exponentialRampToValueAtTime(0.0001, end);
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(slap ? 2100 : 1050, time);
-    filter.frequency.exponentialRampToValueAtTime(slap ? 380 : 280, time + 0.085);
-    filter.Q.setValueAtTime(slap ? 2.8 : 1.4, time);
+    filter.frequency.setValueAtTime(920, time);
+    filter.frequency.exponentialRampToValueAtTime(Math.min(3800, Math.max(1400, freq * 3.8)), time + 0.028);
+    filter.frequency.exponentialRampToValueAtTime(Math.min(2700, Math.max(1050, freq * 2.6)), time + safeDur + 0.04);
+    filter.Q.setValueAtTime(1.2, time);
 
+    const osc1 = ctx.createOscillator();
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(Math.max(20, freq * 0.992), time);
+    osc1.frequency.exponentialRampToValueAtTime(freq, time + scoopDur);
+    osc1.detune.setValueAtTime(-6, time);
+    const pan1 = this._createPanner(-0.15);
+
+    const osc2 = ctx.createOscillator();
+    osc2.type = 'sawtooth';
+    osc2.frequency.setValueAtTime(Math.max(20, freq * 0.992), time);
+    osc2.frequency.exponentialRampToValueAtTime(freq, time + scoopDur);
+    osc2.detune.setValueAtTime(6, time);
+    const pan2 = this._createPanner(0.15);
+    const o2Gain = ctx.createGain();
+    o2Gain.gain.setValueAtTime(0.82, time);
+
+    const core = ctx.createOscillator();
+    core.type = 'triangle';
+    core.frequency.setValueAtTime(Math.max(20, freq * 0.992), time);
+    core.frequency.exponentialRampToValueAtTime(freq, time + scoopDur);
+    const coreGain = ctx.createGain();
+    coreGain.gain.setValueAtTime(0.45, time);
+
+    const edge = ctx.createOscillator();
+    edge.type = 'square';
+    edge.frequency.setValueAtTime(Math.max(20, freq * 0.992), time);
+    edge.frequency.exponentialRampToValueAtTime(freq, time + scoopDur);
+    const edgeGain = ctx.createGain();
+    edgeGain.gain.setValueAtTime(0.20, time);
+
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(5.8, time);
+    const lfoGain = ctx.createGain();
+    const vibStart = time + Math.min(0.055, safeDur * 0.28);
+    lfoGain.gain.setValueAtTime(0, time);
+    lfoGain.gain.setValueAtTime(0, vibStart);
+    lfoGain.gain.linearRampToValueAtTime(freq * 0.0075, time + Math.min(0.14, safeDur * 0.65));
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc1.frequency);
+    lfoGain.connect(osc2.frequency);
+    lfoGain.connect(core.frequency);
+    lfoGain.connect(edge.frequency);
+
+    osc1.connect(pan1);
+    pan1.connect(filter);
+    osc2.connect(o2Gain);
+    o2Gain.connect(pan2);
+    pan2.connect(filter);
+    core.connect(coreGain);
+    coreGain.connect(filter);
+    edge.connect(edgeGain);
+    edgeGain.connect(filter);
+
+    filter.connect(env);
+    env.connect(dest);
+    this._connectEcho(env, 0.32, dest);
+
+    osc1.start(time);
+    osc2.start(time);
+    core.start(time);
+    edge.start(time);
+    lfo.start(time);
+    osc1.stop(end + 0.02);
+    osc2.stop(end + 0.02);
+    core.stop(end + 0.02);
+    edge.stop(end + 0.02);
+    lfo.stop(end + 0.02);
+  }
+
+  // Punchy Warm 16-bit Synth Bass & Groovy Kikuta Slap Bass
+  _voiceBass(freq, time, dur, vel, dest, slap) {
+    const ctx = this.ctx;
+    const safeDur = Math.max(0.05, dur);
+    const end = time + safeDur + 0.045;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, time);
+    env.gain.linearRampToValueAtTime(vel * 0.30, time + 0.005);
+    env.gain.exponentialRampToValueAtTime(vel * 0.165, time + Math.min(0.105, safeDur));
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(slap ? 2250 : 1100, time);
+    filter.frequency.exponentialRampToValueAtTime(slap ? 360 : 280, time + 0.08);
+    filter.Q.setValueAtTime(slap ? 2.2 : 1.3, time);
+
+    // Solid warm low-end fundamental
     const sub = ctx.createOscillator();
     sub.type = 'triangle';
     sub.frequency.setValueAtTime(freq, time);
 
+    const subWeight = ctx.createOscillator();
+    subWeight.type = 'sine';
+    subWeight.frequency.setValueAtTime(freq, time);
+    const swGain = ctx.createGain();
+    swGain.gain.setValueAtTime(0.45, time);
+
+    // Warm punchy slap / fingered string body
     const body = ctx.createOscillator();
-    body.type = slap ? 'square' : 'sawtooth';
+    body.type = slap ? 'sawtooth' : 'sawtooth';
     body.frequency.setValueAtTime(freq, time);
     const bodyGain = ctx.createGain();
-    bodyGain.gain.setValueAtTime(slap ? 0.55 : 0.45, time);
+    bodyGain.gain.setValueAtTime(slap ? 0.56 : 0.42, time);
 
     sub.connect(filter);
+    subWeight.connect(swGain);
+    swGain.connect(filter);
     body.connect(bodyGain);
     bodyGain.connect(filter);
+
+    // Iconic Kikuta SNES slap-bass thumb-pop harmonic burst on attack
+    if (slap) {
+      const pop = ctx.createOscillator();
+      pop.type = 'triangle';
+      pop.frequency.setValueAtTime(freq * 2.0, time);
+      const popGain = ctx.createGain();
+      popGain.gain.setValueAtTime(0.42, time);
+      popGain.gain.exponentialRampToValueAtTime(0.001, time + 0.036);
+      pop.connect(popGain);
+      popGain.connect(filter);
+      pop.start(time);
+      pop.stop(time + 0.045);
+    }
+
     filter.connect(env);
     env.connect(dest);
 
     sub.start(time);
+    subWeight.start(time);
     body.start(time);
     sub.stop(end + 0.02);
+    subWeight.stop(end + 0.02);
     body.stop(end + 0.02);
   }
 
-  // Crisp SNES Percussion (Kick, Snare, Hi-Hat, Shaker, Toms, Bongo, Crash)
+  // Secret of Mana World Percussion Kit
+  // K=Kick, S=Snare, H/O=Hi-Hat, X/x=Cabasa/Shaker, B=High Bongo/Slap Conga, b=Open Conga, G=Deep Tumba Conga, T/M=Toms, W=Woodblock, C=Crash
   _playDrum(kind, time, vel, dest) {
     const ctx = this.ctx;
     switch (kind) {
-      case 'K': { // Punchy 16-bit Kick
+      case 'K': { // Warm Punchy 16-bit Acoustic Kick
         const osc = ctx.createOscillator();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(145, time);
-        osc.frequency.exponentialRampToValueAtTime(42, time + 0.085);
+        osc.frequency.setValueAtTime(142, time);
+        osc.frequency.exponentialRampToValueAtTime(44, time + 0.085);
         const env = ctx.createGain();
-        env.gain.setValueAtTime(vel * 0.42, time);
-        env.gain.exponentialRampToValueAtTime(0.0001, time + 0.14);
+        env.gain.setValueAtTime(vel * 0.43, time);
+        env.gain.exponentialRampToValueAtTime(0.0001, time + 0.145);
         osc.connect(env);
         env.connect(dest);
         osc.start(time);
-        osc.stop(time + 0.15);
+        osc.stop(time + 0.155);
+
+        // Subtle warm beater click so kick punches on all speakers
+        const click = ctx.createOscillator();
+        click.type = 'triangle';
+        click.frequency.setValueAtTime(320, time);
+        click.frequency.exponentialRampToValueAtTime(95, time + 0.018);
+        const cEnv = ctx.createGain();
+        cEnv.gain.setValueAtTime(vel * 0.14, time);
+        cEnv.gain.exponentialRampToValueAtTime(0.0001, time + 0.022);
+        click.connect(cEnv);
+        cEnv.connect(dest);
+        click.start(time);
+        click.stop(time + 0.028);
         break;
       }
-      case 'S': { // Crisp SNES Snare
+      case 'S': { // Warm Crisp SNES SPC700 Snare
         if (this.whiteNoise) {
           const src = ctx.createBufferSource();
           src.buffer = this.whiteNoise;
           const bp = ctx.createBiquadFilter();
           bp.type = 'bandpass';
-          bp.frequency.setValueAtTime(1900, time);
-          bp.Q.setValueAtTime(0.8, time);
+          bp.frequency.setValueAtTime(2050, time);
+          bp.Q.setValueAtTime(0.85, time);
           const nEnv = ctx.createGain();
-          nEnv.gain.setValueAtTime(vel * 0.28, time);
+          nEnv.gain.setValueAtTime(vel * 0.27, time);
           nEnv.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
           src.connect(bp);
           bp.connect(nEnv);
           nEnv.connect(dest);
+          this._connectEcho(nEnv, 0.09, dest);
           src.start(time, Math.random() * 0.6, 0.15);
         }
         const tone = ctx.createOscillator();
         tone.type = 'triangle';
-        tone.frequency.setValueAtTime(205, time);
-        tone.frequency.exponentialRampToValueAtTime(115, time + 0.055);
+        tone.frequency.setValueAtTime(208, time);
+        tone.frequency.exponentialRampToValueAtTime(116, time + 0.055);
         const tEnv = ctx.createGain();
-        tEnv.gain.setValueAtTime(vel * 0.22, time);
-        tEnv.gain.exponentialRampToValueAtTime(0.0001, time + 0.07);
+        tEnv.gain.setValueAtTime(vel * 0.23, time);
+        tEnv.gain.exponentialRampToValueAtTime(0.0001, time + 0.075);
         tone.connect(tEnv);
         tEnv.connect(dest);
         tone.start(time);
-        tone.stop(time + 0.08);
+        tone.stop(time + 0.085);
         break;
       }
       case 'H':
-      case 'O': { // Closed / Open Hi-Hat & Shaker
+      case 'O': { // Crisp Closed / Open Hi-Hat
         if (!this.whiteNoise) break;
-        const dur = kind === 'O' ? 0.12 : 0.038;
+        const dur = kind === 'O' ? 0.13 : 0.038;
         const src = ctx.createBufferSource();
         src.buffer = this.whiteNoise;
         const hp = ctx.createBiquadFilter();
         hp.type = 'highpass';
-        hp.frequency.setValueAtTime(kind === 'O' ? 6200 : 7600, time);
+        hp.frequency.setValueAtTime(kind === 'O' ? 5800 : 7200, time);
         const env = ctx.createGain();
-        env.gain.setValueAtTime(vel * 0.22, time);
+        env.gain.setValueAtTime(vel * 0.20, time);
         env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        const pan = this._createPanner(0.18);
         src.connect(hp);
         hp.connect(env);
-        env.connect(dest);
+        env.connect(pan);
+        pan.connect(dest);
+        src.start(time, Math.random() * 0.8, dur + 0.02);
+        break;
+      }
+      case 'X':
+      case 'x': { // Kikuta Warm Cabasa / Jungle Maraca Shaker (accented & ghost pulse)
+        const buf = this.pinkNoise || this.whiteNoise;
+        if (!buf) break;
+        const isAccent = kind === 'X';
+        const dur = isAccent ? 0.056 : 0.036;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(isAccent ? 5100 : 4400, time);
+        bp.Q.setValueAtTime(1.6, time);
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(vel * (isAccent ? 0.24 : 0.13), time + 0.009);
+        env.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        const pan = this._createPanner(isAccent ? 0.26 : 0.18);
+        src.connect(bp);
+        bp.connect(env);
+        env.connect(pan);
+        pan.connect(dest);
+        this._connectEcho(pan, 0.14, dest);
         src.start(time, Math.random() * 0.8, dur + 0.02);
         break;
       }
       case 'T':
-      case 'M': { // Tribal Floor / Mid Tom
-        const hi = kind === 'M' ? 215 : 138;
-        const lo = kind === 'M' ? 120 : 68;
+      case 'M': { // Resonant Tribal Floor / Mid Tom
+        const hi = kind === 'M' ? 218 : 138;
+        const lo = kind === 'M' ? 122 : 68;
         const osc = ctx.createOscillator();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(hi, time);
         osc.frequency.exponentialRampToValueAtTime(lo, time + 0.12);
+        const body = ctx.createOscillator();
+        body.type = 'sine';
+        body.frequency.setValueAtTime(hi * 0.99, time);
+        body.frequency.exponentialRampToValueAtTime(lo, time + 0.13);
         const env = ctx.createGain();
-        env.gain.setValueAtTime(vel * 0.34, time);
-        env.gain.exponentialRampToValueAtTime(0.0001, time + 0.15);
+        env.gain.setValueAtTime(vel * 0.24, time);
+        env.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
+        const pan = this._createPanner(kind === 'M' ? 0.20 : -0.24);
         osc.connect(env);
-        env.connect(dest);
-        this._connectEcho(env, 0.16, dest);
+        body.connect(env);
+        env.connect(pan);
+        pan.connect(dest);
+        this._connectEcho(pan, 0.18, dest);
         osc.start(time);
-        osc.stop(time + 0.16);
+        body.start(time);
+        osc.stop(time + 0.17);
+        body.stop(time + 0.17);
         break;
       }
-      case 'B': { // Kikuta High Bongo / Conga pop
+      case 'B': // Kikuta High Bongo / Slap Conga
+      case 'b': // Warm Open Conga / Low Bongo
+      case 'G': { // Deep Resonant Tumba Conga
+        const cfg = kind === 'B'
+          ? { hi: 435, lo: 295, pitchT: 0.042, decay: 0.085, gain: 0.25, pan: 0.24, slap: true }
+          : kind === 'b'
+            ? { hi: 305, lo: 202, pitchT: 0.055, decay: 0.115, gain: 0.27, pan: -0.22, slap: false }
+            : { hi: 215, lo: 142, pitchT: 0.072, decay: 0.155, gain: 0.30, pan: -0.15, slap: false };
+
         const osc = ctx.createOscillator();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(360, time);
-        osc.frequency.exponentialRampToValueAtTime(235, time + 0.055);
+        osc.frequency.setValueAtTime(cfg.hi, time);
+        osc.frequency.exponentialRampToValueAtTime(cfg.lo, time + cfg.pitchT);
+
+        // Warm drumhead overtone resonance
+        const skin = ctx.createOscillator();
+        skin.type = 'triangle';
+        skin.frequency.setValueAtTime(cfg.hi * 1.48, time);
+        skin.frequency.exponentialRampToValueAtTime(cfg.lo * 1.42, time + cfg.pitchT);
+        const skinGain = ctx.createGain();
+        skinGain.gain.setValueAtTime(0.18, time);
+        skinGain.gain.exponentialRampToValueAtTime(0.001, time + cfg.decay * 0.55);
+
         const env = ctx.createGain();
-        env.gain.setValueAtTime(vel * 0.26, time);
-        env.gain.exponentialRampToValueAtTime(0.0001, time + 0.08);
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(vel * cfg.gain, time + 0.003);
+        env.gain.exponentialRampToValueAtTime(0.0001, time + cfg.decay);
+
+        const pan = this._createPanner(cfg.pan);
         osc.connect(env);
-        env.connect(dest);
-        this._connectEcho(env, 0.18, dest);
+        skin.connect(skinGain);
+        skinGain.connect(env);
+        env.connect(pan);
+        pan.connect(dest);
+        this._connectEcho(pan, 0.22, dest);
+
+        // Subtle palm-slap transient on high bongo / open conga
+        if (this.pinkNoise) {
+          const slapSrc = ctx.createBufferSource();
+          slapSrc.buffer = this.pinkNoise;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(cfg.slap ? 1350 : 900, time);
+          bp.Q.setValueAtTime(1.8, time);
+          const sEnv = ctx.createGain();
+          sEnv.gain.setValueAtTime(vel * (cfg.slap ? 0.14 : 0.08), time);
+          sEnv.gain.exponentialRampToValueAtTime(0.0001, time + 0.018);
+          slapSrc.connect(bp);
+          bp.connect(sEnv);
+          sEnv.connect(pan);
+          slapSrc.start(time, Math.random() * 0.7, 0.024);
+        }
+
         osc.start(time);
-        osc.stop(time + 0.09);
+        skin.start(time);
+        osc.stop(time + cfg.decay + 0.015);
+        skin.stop(time + cfg.decay + 0.015);
         break;
       }
-      case 'C': { // Crash Cymbal
+      case 'W': { // Hollow Rosewood Woodblock / Clave accent
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(840, time);
+        osc.frequency.exponentialRampToValueAtTime(775, time + 0.026);
+        const ot = ctx.createOscillator();
+        ot.type = 'triangle';
+        ot.frequency.setValueAtTime(1610, time);
+        const otGain = ctx.createGain();
+        otGain.gain.setValueAtTime(0.26, time);
+        otGain.gain.exponentialRampToValueAtTime(0.001, time + 0.016);
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(vel * 0.22, time);
+        env.gain.exponentialRampToValueAtTime(0.0001, time + 0.036);
+        const pan = this._createPanner(0.18);
+        osc.connect(env);
+        ot.connect(otGain);
+        otGain.connect(env);
+        env.connect(pan);
+        pan.connect(dest);
+        this._connectEcho(pan, 0.24, dest);
+        osc.start(time);
+        ot.start(time);
+        osc.stop(time + 0.045);
+        ot.stop(time + 0.03);
+        break;
+      }
+      case 'C': { // Warm Shimmering SNES Crash Cymbal
         if (!this.whiteNoise) break;
         const src = ctx.createBufferSource();
         src.buffer = this.whiteNoise;
-        const hp = ctx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.setValueAtTime(4600, time);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(5200, time);
+        bp.Q.setValueAtTime(0.65, time);
         const env = ctx.createGain();
-        env.gain.setValueAtTime(vel * 0.24, time);
-        env.gain.exponentialRampToValueAtTime(0.0001, time + 0.52);
-        src.connect(hp);
-        hp.connect(env);
-        env.connect(dest);
-        src.start(time, Math.random() * 0.5, 0.55);
+        env.gain.setValueAtTime(vel * 0.23, time);
+        env.gain.exponentialRampToValueAtTime(0.0001, time + 0.56);
+        const pan = this._createPanner(-0.14);
+        src.connect(bp);
+        bp.connect(env);
+        env.connect(pan);
+        pan.connect(dest);
+        this._connectEcho(pan, 0.20, dest);
+        src.start(time, Math.random() * 0.5, 0.58);
         break;
       }
     }
@@ -1730,16 +2241,69 @@ export class SoundEngine {
     }
   }
 
+  // Helper: crystalline 16-bit celesta/bell harmonic sparkle tone with subtle stereo width
+  _sparkle(noteOrFreq, start, dur, gain, echoSend = 0.42, panVal = 0) {
+    const freq = typeof noteOrFreq === 'number' ? noteOrFreq : noteToFreq(noteOrFreq);
+    if (!freq || freq <= 0) return;
+    const ctx = this.ctx;
+    const safeDur = Math.max(0.04, dur);
+    const end = start + safeDur;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    env.gain.linearRampToValueAtTime(gain, start + Math.min(0.004, safeDur * 0.15));
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    const f1 = ctx.createOscillator();
+    f1.type = 'sine';
+    f1.frequency.setValueAtTime(Math.max(20, freq), start);
+
+    const f2 = ctx.createOscillator();
+    f2.type = 'sine';
+    f2.frequency.setValueAtTime(Math.max(20, freq * 2), start);
+    f2.detune.setValueAtTime(4, start);
+    const f2Gain = ctx.createGain();
+    f2Gain.gain.setValueAtTime(0.32, start);
+    f2Gain.gain.exponentialRampToValueAtTime(0.001, start + safeDur * 0.62);
+
+    const f3 = ctx.createOscillator();
+    f3.type = 'sine';
+    f3.frequency.setValueAtTime(Math.max(20, Math.min(7200, freq * 3.005)), start);
+    const f3Gain = ctx.createGain();
+    f3Gain.gain.setValueAtTime(0.14, start);
+    f3Gain.gain.exponentialRampToValueAtTime(0.001, start + safeDur * 0.35);
+
+    const pan = this._createPanner(panVal);
+    f1.connect(env);
+    f2.connect(f2Gain);
+    f2Gain.connect(env);
+    f3.connect(f3Gain);
+    f3Gain.connect(env);
+    env.connect(pan);
+    pan.connect(this.sfxBus);
+    if (echoSend > 0) this._connectEcho(pan, echoSend);
+
+    f1.start(start);
+    f2.start(start);
+    f3.start(start);
+    f1.stop(end + 0.02);
+    f2.stop(end + 0.02);
+    f3.stop(end + 0.02);
+  }
+
   _sfxHandlers() {
     if (this._sfxMap) return this._sfxMap;
     const jitter = (pct = 0.04) => 1 + (Math.random() * 2 - 1) * pct;
 
     this._sfxMap = {
-      // 1. slash — crisp sword swing whoosh + metallic glint
+      // 1. slash — crisp sword swing whoosh + crystalline steel edge glint
       slash: (t) => {
         const j = jitter(0.05);
-        this._noise(this.whiteNoise, 'bandpass', 2400 * j, 620 * j, 1.4, t, 0.11, 0.28);
-        this._tone('triangle', 640 * j, 190 * j, t, 0.09, 0.20);
+        this._noise(this.whiteNoise, 'bandpass', 2500 * j, 580 * j, 1.4, t, 0.11, 0.27);
+        this._tone('triangle', 660 * j, 185 * j, t, 0.09, 0.20);
+        // Crystalline 16-bit blade shimmer glint
+        this._tone('sine', 2380 * j, 3260 * j, t + 0.008, 0.055, 0.095, 0.18);
+        this._sparkle(1760 * j, t + 0.012, 0.068, 0.075, 0.22, 0.16);
       },
 
       // 2. chargeTick — subtle rising resonant crystal tick while charging
@@ -1748,19 +2312,26 @@ export class SoundEngine {
         this._tone('sine', 780 * j, 960 * j, t, 0.045, 0.11);
       },
 
-      // 3. chargeReady — bright 2-note power-up chime (Lv1 / Lv2 ready!)
+      // 3. chargeReady — bright crystalline 16-bit power-up chime (Lv1 / Lv2 ready!)
       chargeReady: (t) => {
-        this._tone('triangle', noteToFreq('G5'), noteToFreq('G5'), t, 0.14, 0.24, 0.25);
-        this._tone('sine', noteToFreq('D6'), noteToFreq('D6'), t + 0.065, 0.24, 0.26, 0.35);
-        this._tone('sine', noteToFreq('G6'), noteToFreq('G6'), t + 0.11, 0.26, 0.18, 0.35);
+        this._tone('triangle', noteToFreq('G5'), noteToFreq('G5'), t, 0.15, 0.22, 0.28);
+        this._sparkle('G5', t, 0.20, 0.14, 0.36, -0.22);
+        this._sparkle('D6', t + 0.062, 0.28, 0.22, 0.44, 0.22);
+        this._sparkle('G6', t + 0.112, 0.34, 0.20, 0.48, -0.10);
+        this._sparkle('B6', t + 0.145, 0.26, 0.11, 0.44, 0.28);
       },
 
-      // 4. chargeRelease — heroic sweeping spin/energy slash blast!
+      // 4. chargeRelease — heroic sweeping spin/Mana burst slash with crystalline sparkle cascade!
       chargeRelease: (t) => {
-        this._noise(this.whiteNoise, 'bandpass', 3200, 420, 1.6, t, 0.26, 0.36, 0.22);
-        this._tone('sawtooth', 880, 220, t, 0.22, 0.24, 0.24);
-        this._tone('triangle', 440, 110, t + 0.02, 0.24, 0.26);
-        this._tone('sine', 1320, 660, t, 0.16, 0.18, 0.30);
+        this._noise(this.whiteNoise, 'bandpass', 3200, 400, 1.5, t, 0.27, 0.34, 0.24);
+        this._tone('sawtooth', 880, 210, t, 0.22, 0.21, 0.26);
+        this._tone('triangle', 440, 110, t + 0.018, 0.25, 0.26);
+        this._tone('sine', 1320, 660, t, 0.17, 0.16, 0.32);
+        // Sparkling Mana energy arc overtones
+        this._sparkle('G5', t + 0.005, 0.14, 0.14, 0.36, -0.32);
+        this._sparkle('B5', t + 0.028, 0.16, 0.15, 0.40, 0.26);
+        this._sparkle('D6', t + 0.052, 0.20, 0.16, 0.42, -0.18);
+        this._sparkle('G6', t + 0.078, 0.26, 0.15, 0.46, 0.30);
       },
 
       // 5. boomerang — spinning wooden-air whirr-whoosh
@@ -1801,43 +2372,63 @@ export class SoundEngine {
         this._noise(this.whiteNoise, 'bandpass', 1200, 600, 1.2, t, 0.06, 0.16);
       },
 
-      // 7. eggExplode — chunky 16-bit fiery blast
+      // 7. eggExplode — chunky 16-bit fiery blast with sparkling ember crackle burst
       eggExplode: (t) => {
-        this._tone('sine', 130, 32, t, 0.30, 0.42);
-        this._tone('square', 95, 28, t, 0.18, 0.18);
-        this._noise(this.whiteNoise, 'lowpass', 2200, 180, 1.1, t, 0.34, 0.42, 0.18);
-        this._noise(this.metallicNoise, 'bandpass', 950, 280, 1.4, t, 0.16, 0.22);
+        this._tone('sine', 135, 32, t, 0.32, 0.42);
+        this._tone('triangle', 98, 28, t, 0.20, 0.24);
+        this._noise(this.whiteNoise, 'lowpass', 2200, 180, 1.1, t, 0.35, 0.40, 0.20);
+        this._noise(this.metallicNoise, 'bandpass', 1100, 320, 1.4, t, 0.18, 0.20);
+        // Fiery 16-bit spark pop glints
+        this._sparkle('E5', t + 0.015, 0.12, 0.13, 0.28, -0.25);
+        this._sparkle('B5', t + 0.045, 0.15, 0.12, 0.32, 0.25);
+        this._sparkle('E6', t + 0.080, 0.18, 0.10, 0.36, 0.0);
       },
 
-      // 8. fireball — blazing ignition whoosh
+      // 8. fireball — blazing ignition whoosh + golden ember harmonic sparkle
       fireball: (t) => {
-        this._noise(this.pinkNoise, 'bandpass', 480, 1800, 1.3, t, 0.12, 0.36, 0.20);
-        this._noise(this.whiteNoise, 'lowpass', 1800, 320, 1.0, t + 0.05, 0.24, 0.30, 0.18);
-        this._tone('sawtooth', 240, 95, t, 0.22, 0.18);
+        this._noise(this.pinkNoise, 'bandpass', 480, 1950, 1.3, t, 0.13, 0.34, 0.22);
+        this._noise(this.whiteNoise, 'lowpass', 1900, 320, 1.0, t + 0.05, 0.24, 0.28, 0.20);
+        this._tone('sawtooth', 240, 95, t, 0.22, 0.17);
+        // Bright Salamander ember crackle sparkles
+        this._sparkle('A5', t + 0.01, 0.11, 0.12, 0.30, -0.22);
+        this._sparkle('E6', t + 0.045, 0.14, 0.13, 0.36, 0.24);
+        this._sparkle('A6', t + 0.085, 0.17, 0.10, 0.40, -0.10);
       },
 
-      // 9. frost — sparkling crystalline frost nova burst
+      // 9. frost — sparkling crystalline Frost Nova burst (Undine ice bells in stereo!)
       frost: (t) => {
-        this._noise(this.whiteNoise, 'highpass', 3600, 6800, 1.2, t, 0.26, 0.24, 0.35);
-        this._jingle([
-          [0.00, 'E6', 0.18, 0.9],
-          [0.03, 'B5', 0.18, 0.8],
-          [0.06, 'G6', 0.22, 1.0],
-          [0.09, 'D6', 0.22, 0.85],
-          [0.13, 'B6', 0.28, 0.75],
-        ], 'sine', 0.19, 0.45);
+        this._noise(this.whiteNoise, 'highpass', 3600, 6400, 1.2, t, 0.28, 0.22, 0.38);
+        const notes = [
+          [0.00, 'E6', 0.24, 0.17, -0.34],
+          [0.03, 'B5', 0.24, 0.15, 0.30],
+          [0.06, 'G6', 0.28, 0.19, -0.22],
+          [0.09, 'D6', 0.28, 0.16, 0.28],
+          [0.125, 'B6', 0.34, 0.15, -0.14],
+          [0.16, 'E7', 0.36, 0.10, 0.24],
+        ];
+        for (const [off, note, dur, g, pan] of notes) {
+          this._sparkle(note, t + off, dur, g, 0.50, pan);
+        }
       },
 
-      // 10. heal — warm angelic Mana harp/bell chime
-      heal: () => {
-        this._jingle([
-          [0.00, 'C5', 0.22, 0.8],
-          [0.05, 'E5', 0.24, 0.85],
-          [0.10, 'G5', 0.26, 0.9],
-          [0.15, 'B5', 0.28, 0.9],
-          [0.20, 'D6', 0.32, 0.95],
-          [0.25, 'G6', 0.40, 0.85],
-        ], 'triangle', 0.20, 0.48);
+      // 10. heal — warm angelic Mana harp/celesta bloom with lush stereo shimmer
+      heal: (t) => {
+        // Warm soft harmonic bed underneath
+        this._tone('sine', noteToFreq('C4'), noteToFreq('C4'), t, 0.42, 0.11, 0.44);
+        this._tone('sine', noteToFreq('G4'), noteToFreq('G4'), t + 0.04, 0.44, 0.11, 0.44);
+        // Shimmering rising Mana harp-bell cascade
+        const notes = [
+          [0.00, 'C5', 0.28, 0.15, -0.30],
+          [0.048, 'E5', 0.30, 0.16, 0.22],
+          [0.096, 'G5', 0.32, 0.17, -0.20],
+          [0.144, 'B5', 0.34, 0.17, 0.26],
+          [0.192, 'D6', 0.38, 0.18, -0.14],
+          [0.240, 'G6', 0.48, 0.17, 0.18],
+          [0.290, 'C7', 0.46, 0.10, 0.0],
+        ];
+        for (const [off, note, dur, g, pan] of notes) {
+          this._sparkle(note, t + off, dur, g, 0.54, pan);
+        }
       },
 
       // 11. roll — nimble dodge dash swish
@@ -1921,20 +2512,24 @@ export class SoundEngine {
         this._noise(this.pinkNoise, 'bandpass', 650, 220, 1.4, t, 0.68, 0.42, 0.28);
       },
 
-      // 17. puzzleChime — classic sparkling secret-solved motif!
-      puzzleChime: () => {
-        this._jingle([
-          [0.00, 'G5', 0.14, 0.85],
-          [0.07, 'A5', 0.14, 0.85],
-          [0.14, 'B5', 0.14, 0.90],
-          [0.21, 'D6', 0.16, 0.95],
-          [0.28, 'F#6', 0.18, 0.95],
-          [0.36, 'G6', 0.45, 1.00],
-        ], 'triangle', 0.24, 0.45);
-        this._jingle([
-          [0.36, 'B5', 0.42, 0.65],
-          [0.36, 'D6', 0.42, 0.65],
-        ], 'sine', 0.20, 0.45);
+      // 17. puzzleChime — sparkling crystalline 16-bit secret-solved motif!
+      puzzleChime: (t) => {
+        const motif = [
+          [0.00, 'G5', 0.16, 0.17, -0.26],
+          [0.07, 'A5', 0.16, 0.17, 0.20],
+          [0.14, 'B5', 0.18, 0.18, -0.18],
+          [0.21, 'D6', 0.20, 0.19, 0.24],
+          [0.28, 'F#6', 0.22, 0.19, -0.12],
+          [0.36, 'G6', 0.54, 0.22, 0.0],
+        ];
+        for (const [off, note, dur, g, pan] of motif) {
+          this._sparkle(note, t + off, dur, g, 0.50, pan);
+        }
+        // Radiant final harmonic chord shimmer
+        this._tone('triangle', noteToFreq('B5'), noteToFreq('B5'), t + 0.36, 0.46, 0.13, 0.46);
+        this._tone('triangle', noteToFreq('D6'), noteToFreq('D6'), t + 0.36, 0.46, 0.13, 0.46);
+        this._sparkle('B6', t + 0.40, 0.42, 0.11, 0.52, -0.28);
+        this._sparkle('D7', t + 0.44, 0.44, 0.09, 0.52, 0.28);
       },
 
       // 18. gateOpen — heavy ancient temple stone gate rumbling open
@@ -1963,33 +2558,37 @@ export class SoundEngine {
         ], 'sine', 0.20, 0.42);
       },
 
-      // 20. levelUp — triumphant heroic 16-bit Level Up jingle!
-      levelUp: () => {
+      // 20. levelUp — triumphant heroic 16-bit Level Up jingle with crystalline victory sparkle!
+      levelUp: (t) => {
         this._jingle([
-          [0.00, 'C5', 0.11, 0.90],
-          [0.08, 'E5', 0.11, 0.92],
-          [0.16, 'G5', 0.11, 0.95],
-          [0.24, 'C6', 0.18, 1.00],
-          [0.38, 'A5', 0.12, 0.95],
-          [0.48, 'C6', 0.52, 1.10],
-        ], 'sawtooth', 0.16, 0.36);
+          [0.00, 'C5', 0.11, 0.88],
+          [0.08, 'E5', 0.11, 0.90],
+          [0.16, 'G5', 0.11, 0.94],
+          [0.24, 'C6', 0.18, 0.98],
+          [0.38, 'A5', 0.12, 0.92],
+          [0.48, 'C6', 0.54, 1.06],
+        ], 'sawtooth', 0.14, 0.36);
         this._jingle([
           [0.00, 'C5', 0.12, 0.80],
           [0.16, 'G5', 0.12, 0.85],
           [0.24, 'E5', 0.18, 0.80],
-          [0.48, 'E5', 0.48, 0.80],
-          [0.48, 'G5', 0.48, 0.85],
-          [0.52, 'E6', 0.46, 0.70],
-        ], 'triangle', 0.20, 0.42);
+          [0.48, 'E5', 0.50, 0.80],
+          [0.48, 'G5', 0.50, 0.85],
+        ], 'triangle', 0.19, 0.44);
+        // Sparkling celesta/harp victory bloom
+        this._sparkle('C6', t + 0.24, 0.24, 0.14, 0.46, -0.24);
+        this._sparkle('E6', t + 0.48, 0.46, 0.16, 0.48, 0.26);
+        this._sparkle('G6', t + 0.52, 0.48, 0.15, 0.50, -0.22);
+        this._sparkle('C7', t + 0.56, 0.52, 0.13, 0.54, 0.0);
       },
 
-      // 21. ringOpen — iconic Secret of Mana Ring Menu shimmering bloom!
-      ringOpen: () => {
-        this._jingle([
-          [0.00, 'E5', 0.12, 0.80],
-          [0.035, 'B5', 0.14, 0.90],
-          [0.07, 'E6', 0.22, 0.95],
-        ], 'sine', 0.20, 0.42);
+      // 21. ringOpen — iconic Secret of Mana Ring Menu crystalline shimmer bloom!
+      ringOpen: (t) => {
+        this._sparkle('E5', t + 0.000, 0.16, 0.15, 0.44, -0.28);
+        this._sparkle('B5', t + 0.032, 0.19, 0.17, 0.46, 0.24);
+        this._sparkle('E6', t + 0.064, 0.26, 0.18, 0.50, -0.14);
+        this._sparkle('G#6', t + 0.094, 0.24, 0.12, 0.50, 0.26);
+        this._sparkle('B6', t + 0.120, 0.28, 0.10, 0.52, 0.0);
       },
 
       // 22. ringMove — crisp pleasant Ring Menu cursor rotation pip
