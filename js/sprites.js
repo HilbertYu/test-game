@@ -3925,29 +3925,25 @@ export function createSpriteBank() {
 
     if (kind === 'tree') {
       const img = imgMap.tree;
-      const h1 = hash2(x, y);
       const h2 = hash2(y + 17, x + 31);
-      const scale = 0.92 + h1 * 0.16; // organic 0.92..1.08 Secret of Mana forest variety
       const flip = h2 > 0.5 ? -1 : 1;
-      const sway = Math.sin(time * 1.4 + lm.x * 0.05) * 0.6;
 
       // Soft teal-emerald dappled oval canopy shadow on meadow floor
       ctx.save();
       ctx.fillStyle = 'rgba(15, 52, 42, 0.34)';
       ctx.beginPath();
-      ctx.ellipse(x, y - 2, 22 * scale, 7.5 * scale, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y - 2, 22, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = 'rgba(24, 78, 54, 0.18)';
       ctx.beginPath();
-      ctx.ellipse(x + 2, y - 3, 15 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + 2, y - 3, 15, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       if (img) {
         ctx.save();
         ctx.translate(x, y);
-        // Shear gently so roots stay planted while lush crown breathes in the wind!
-        ctx.transform(flip * scale, 0, (sway / img.height) * flip, scale, 0, 0);
+        ctx.scale(flip, 1);
         ctx.drawImage(img, -Math.round(img.width / 2), -img.height);
         ctx.restore();
       } else {
@@ -4299,11 +4295,9 @@ export function createSpriteBank() {
     if (heroImg) {
       const spr = isHurt && whiteMap.hero ? whiteMap.hero : heroImg;
       const ghostSpr = cyanMap.hero || whiteMap.hero || heroImg;
-      const walkPhase = (player.animTimer || time) * 13;
-      const bounce = player.moving ? -Math.abs(Math.sin(walkPhase)) * 2.2 : Math.sin(time * 3.5) * 0.45;
-      const lean = player.moving ? Math.sin(walkPhase) * 0.055 * flipX : 0;
-      const squashX = player.moving ? 1 + Math.sin(walkPhase * 2) * 0.04 : 1;
-      const squashY = player.moving ? 1 - Math.sin(walkPhase * 2) * 0.04 : 1 + Math.sin(time * 3.5) * 0.015;
+      // player.animTimer already advances at ~9 rad/s while walking -> natural ~1.4 strides/sec (zero jitter!)
+      const walkPhase = player.animTimer || 0;
+      const bounce = player.moving ? -Math.round(Math.abs(Math.sin(walkPhase)) * 1.6) : 0;
       const hw = Math.round(heroImg.width / 2);
       const hh = heroImg.height;
 
@@ -4334,12 +4328,11 @@ export function createSpriteBank() {
         ctx.restore();
       } else {
         const blink = (player.invulnTimer || 0) > 0 && !isHurt && (Math.floor(time * 20) % 2 === 0);
-        const shakeX = isHurt ? (Math.floor(time * 50) % 2 === 0 ? -1 : 1) : 0;
+        const shakeX = isHurt ? (Math.floor(time * 40) % 2 === 0 ? -1 : 1) : 0;
         ctx.save();
         if (blink) ctx.globalAlpha = 0.42;
         ctx.translate(x + shakeX, Math.round(y + 8 + bounce));
-        if (lean) ctx.rotate(lean);
-        ctx.scale(flipX * squashX, squashY);
+        ctx.scale(flipX, 1);
         ctx.drawImage(spr, -hw, -hh);
         ctx.restore();
       }
@@ -4610,12 +4603,8 @@ export function createSpriteBank() {
 
     if (pngImg) {
       drawShadow(ctx, x, y + 7, 8, 3, 0.34);
-      const breathY = 1 + Math.sin(time * 2.8 + x * 0.1) * 0.018;
-      ctx.save();
-      ctx.translate(x, Math.round(y + 8 + bob));
-      ctx.scale(1, breathY);
-      ctx.drawImage(pngImg, -Math.round(pngImg.width / 2), -pngImg.height);
-      ctx.restore();
+      const idleBob = Math.round(Math.sin(time * 2.0 + x * 0.1) * 0.5);
+      ctx.drawImage(pngImg, x - Math.round(pngImg.width / 2), Math.round(y + 8 + idleBob) - pngImg.height);
       markerY = y - 28 + Math.round(Math.sin(time * 5.5) * 1.6);
     } else {
       const spr = npcs[kind] || npcs.elder;
@@ -4657,30 +4646,28 @@ export function createSpriteBank() {
     const pngKey = 'enemy_' + kind;
     const pngImg = imgMap[pngKey];
 
-    const phase = (enemy.animTimer || time) + (enemy.id ? Number(enemy.id) * 0.7 : 0);
+    // enemy.animTimer already advances at 6 rad/s -> use directly without *6.5/*13 multipliers!
+    const phase = typeof enemy.animTimer === 'number' ? enemy.animTimer : time * 6;
     const isHurt = (enemy.hurtTimer || 0) > 0;
     const isFlying = kind === 'magma_bat' || kind === 'forest_wisp' || kind === 'ember_imp';
     const isHopper = kind === 'rabite' || kind === 'aqua_slime' || kind === 'mushboom' || kind === 'mini_chick';
-    const flipX = (enemy.vx || 0) < -4 || enemy.facing === -1;
+    const isMoving = Math.hypot(enemy.vx || 0, enemy.vy || 0) > 4;
+    const flipX = enemy.facing === -1;
 
     if (pngImg) {
       const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
       const hop = isFlying
-        ? -4.5 + Math.sin(phase * 6.5) * 2.8
-        : -Math.abs(Math.sin(phase * 6.5)) * (isHopper ? 4.2 : 1.8);
-      const stretch = isFlying
-        ? 1 + Math.sin(phase * 14) * 0.05
-        : 1 + Math.sin(phase * 13) * (isHopper ? 0.11 : 0.05);
-      const squash = 1 / stretch;
-      const waddle = !isFlying && !isHopper ? Math.sin(phase * 6.5) * 0.045 : 0;
+        ? -4 + Math.round(Math.sin(phase * 0.85) * 2.2)
+        : isMoving
+          ? -Math.round(Math.abs(Math.sin(phase * (isHopper ? 0.95 : 1.0))) * (isHopper ? 3.4 : 1.4))
+          : 0;
 
       // Ground shadow scaled to PNG width
       drawShadow(ctx, x, y + 6, Math.max(6, pngImg.width * 0.35), 2.8, isFlying ? 0.24 : 0.35);
 
       ctx.save();
-      ctx.translate(x + (isHurt ? (Math.floor(time * 50) % 2 ? -1 : 1) : 0), Math.round(y + 6 + hop));
-      if (waddle) ctx.rotate(waddle);
-      ctx.scale(flipX ? -squash : squash, stretch);
+      ctx.translate(x + (isHurt ? (Math.floor(time * 40) % 2 ? -1 : 1) : 0), Math.round(y + 6 + hop));
+      ctx.scale(flipX ? -1 : 1, 1);
       ctx.drawImage(spr, -Math.floor(spr.width / 2), -spr.height);
       ctx.restore();
 
@@ -4702,14 +4689,14 @@ export function createSpriteBank() {
 
     // Procedural fallback for mini_chick, forest_wisp, or unloaded assets
     const entry = enemies[kind] || enemies.rabite;
-    const frame = Math.floor(phase * 5.5) % entry.frames.length;
+    const frame = Math.floor(phase * 0.9) % entry.frames.length;
     const spr = isHurt ? entry.white[frame] : entry.frames[frame];
 
     const hop = isFlying
-      ? -4 + Math.sin(phase * 6) * 2.5
-      : -Math.abs(Math.sin(phase * 6.5)) * (isHopper ? 3.5 : 1.5);
-    const stretch = isFlying ? 1 : 1 + Math.sin(phase * 13) * 0.06;
-    const squash = 1 / stretch;
+      ? -4 + Math.round(Math.sin(phase * 0.85) * 2.2)
+      : isMoving
+        ? -Math.round(Math.abs(Math.sin(phase * 0.95)) * (isHopper ? 3.2 : 1.4))
+        : 0;
 
     drawShadow(ctx, x, y + 6, Math.max(5, spr.width * 0.38), 2.5, isFlying ? 0.25 : 0.35);
 
@@ -4723,8 +4710,8 @@ export function createSpriteBank() {
     }
 
     ctx.save();
-    ctx.translate(x + (isHurt ? (Math.floor(time * 50) % 2 ? -1 : 1) : 0), Math.round(y + 5 + hop));
-    ctx.scale(flipX ? -squash : squash, stretch);
+    ctx.translate(x + (isHurt ? (Math.floor(time * 40) % 2 ? -1 : 1) : 0), Math.round(y + 5 + hop));
+    ctx.scale(flipX ? -1 : 1, 1);
     ctx.drawImage(spr, -Math.floor(spr.width / 2), -spr.height);
     ctx.restore();
 
@@ -4843,12 +4830,10 @@ export function createSpriteBank() {
           ctx.stroke();
         }
 
-        const sway = Math.sin(time * 4.5) * 2.4;
-        const bob = Math.sin(time * 5.5) * 2.2;
-        const sxScale = 1 + Math.sin(time * 5.5) * 0.035;
-        const syScale = 1 - Math.sin(time * 5.5) * 0.035;
+        const sway = Math.round(Math.sin(time * 3.8) * 2);
+        const bob = Math.round(Math.sin(time * 4.5) * 2);
         ctx.translate(x + shakeX + sway, Math.round(y + 20 + bob));
-        ctx.scale((boss.facing > 0 ? -1 : 1) * sxScale, syScale);
+        ctx.scale(boss.facing > 0 ? -1 : 1, 1);
         ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
         ctx.restore();
         stunY = y - 42;
@@ -4889,14 +4874,12 @@ export function createSpriteBank() {
       if (pngImg) {
         const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
         const fast = boss.state === 'attack' || boss.state === 'telegraph';
-        const hop = -Math.abs(Math.sin(time * (fast ? 11 : 6.2))) * (fast ? 6.5 : 4.2);
-        const flapX = 1 + Math.sin(time * (fast ? 22 : 12)) * (fast ? 0.08 : 0.045);
-        const flapY = 1 / flapX;
+        const hop = -Math.round(Math.abs(Math.sin(time * (fast ? 8.5 : 5.0))) * (fast ? 6 : 3.5));
         drawShadow(ctx, x, y + 17, 21, 7, 0.38);
         ctx.save();
         ctx.translate(x + shakeX, Math.round(y + 18 + hop));
         // boss_chicken_king.png faces left by default -> flip when facing > 0
-        ctx.scale((boss.facing > 0 ? -1 : 1) * flapX, flapY);
+        ctx.scale(boss.facing > 0 ? -1 : 1, 1);
         ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
         ctx.restore();
         stunY = y - 42;
@@ -4918,14 +4901,9 @@ export function createSpriteBank() {
     else if (boss.id === 'elder_treant') {
       if (pngImg) {
         const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
-        const sway = Math.sin(time * 2.2) * 1.4;
-        const breath = 1 + Math.sin(time * 3.1) * 0.028;
+        const sway = Math.round(Math.sin(time * 2.0) * 1);
         drawShadow(ctx, x, y + 21, 27, 8.5, 0.44);
-        ctx.save();
-        ctx.translate(x + shakeX, y + 22);
-        ctx.transform(1 / breath, 0, sway / spr.height, breath, 0, 0);
-        ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
-        ctx.restore();
+        ctx.drawImage(spr, x + shakeX + sway - Math.round(spr.width / 2), y + 22 - spr.height);
         if (phase2) {
           // Floating ancient emerald-gold mana spores
           for (let i = 0; i < 4; i++) {
@@ -4971,11 +4949,10 @@ export function createSpriteBank() {
           ctx.drawImage(spr, -Math.round(spr.width / 2), -Math.round(spr.height / 2));
           ctx.restore();
         } else {
-          const stomp = -Math.abs(Math.sin(time * 5.2)) * 1.8;
-          const scY = 1 + Math.sin(time * 5.2) * 0.03;
+          const stomp = -Math.round(Math.abs(Math.sin(time * 4.5)) * 1.6);
           ctx.save();
           ctx.translate(x + shakeX, Math.round(y + 18 + stomp));
-          ctx.scale((boss.facing > 0 ? -1 : 1) * (1 / scY), scY);
+          ctx.scale(boss.facing > 0 ? -1 : 1, 1);
           ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
           ctx.restore();
 
@@ -5054,15 +5031,13 @@ export function createSpriteBank() {
     else if (boss.id === 'cerberus') {
       if (pngImg) {
         const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
-        const lunge = boss.state === 'attack' ? -3 : 0;
-        const breathY = 1 + Math.sin(time * 7.2) * 0.042;
-        const breathX = 1 / breathY;
+        const lunge = boss.state === 'attack' ? -3 : -Math.round(Math.abs(Math.sin(time * 4.5)) * 1.5);
         drawShadow(ctx, x, y + 19, 28, 8.5, 0.44);
 
         ctx.save();
         ctx.translate(x + shakeX, Math.round(y + 20 + lunge));
         // boss_cerberus.png faces left by default -> flip when facing > 0
-        ctx.scale((boss.facing > 0 ? -1 : 1) * breathX, breathY);
+        ctx.scale(boss.facing > 0 ? -1 : 1, 1);
         ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
         ctx.restore();
 
@@ -5094,7 +5069,7 @@ export function createSpriteBank() {
 
     // --- MANA BEAST (Radiant Astral Winged Dragon!) ---
     else if (boss.id === 'mana_beast') {
-      const hover = Math.sin(time * 3.6) * 5;
+      const hover = Math.round(Math.sin(time * 3.4) * 5);
       if (pngImg) {
         const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
         drawShadow(ctx, x, y + 26, 28, 8, 0.30);
@@ -5115,13 +5090,7 @@ export function createSpriteBank() {
         ctx.stroke();
         ctx.restore();
 
-        const wingX = 1 + Math.sin(time * 6.4) * 0.055;
-        const wingY = 1 - Math.sin(time * 6.4) * 0.032;
-        ctx.save();
-        ctx.translate(x + shakeX, Math.round(y + 24 + hover));
-        ctx.scale(wingX, wingY);
-        ctx.drawImage(spr, -Math.round(spr.width / 2), -spr.height);
-        ctx.restore();
+        ctx.drawImage(spr, x + shakeX - Math.round(spr.width / 2), Math.round(y + 24 + hover) - spr.height);
 
         // Orbiting astral starlight sparkles
         for (let i = 0; i < (phase2 ? 6 : 3); i++) {

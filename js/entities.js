@@ -1817,7 +1817,7 @@ export function updateEnemies(game, dt) {
     if (dist < e.aggroRange) {
       const nx = dx / dist;
       const ny = dy / dist;
-      e.facing = dx >= 0 ? 1 : -1;
+      if (Math.abs(dx) > 8) e.facing = dx > 0 ? 1 : -1;
 
       switch (e.kind) {
         case 'rabite':
@@ -2025,7 +2025,7 @@ export function updateEnemies(game, dt) {
       if (e.aiState === 'wander') {
         mvx = Math.cos(e.wanderAngle) * spd * 0.45;
         mvy = Math.sin(e.wanderAngle) * spd * 0.45;
-        e.facing = mvx >= 0 ? 1 : -1;
+        if (Math.abs(mvx) > 6) e.facing = mvx > 0 ? 1 : -1;
       }
     }
 
