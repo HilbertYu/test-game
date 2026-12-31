@@ -176,7 +176,7 @@ export class GameUI {
     this._ringScale = 0;
     this._ringHitTargets = [];
     this._ringCatHitTargets = [];
-    this._ringClosedAt = 0;
+    this._ringClosedAt = -1000;
     this._lastMode = null;
 
     // Dialog typewriter accumulator
@@ -421,21 +421,27 @@ export class GameUI {
       else if (game.mode === 'playing' && !recentlyClosedRing()) this.openRingMenu();
     });
 
-    dom.hudWeaponBadge?.addEventListener('click', (e) => {
-      e.currentTarget?.blur?.();
-      if (game.mode === 'playing' && !recentlyClosedRing()) {
-        if (game.ringMenu) game.ringMenu.category = 0;
-        this.openRingMenu();
-      }
-    });
+    if (dom.hudWeaponBadge) {
+      dom.hudWeaponBadge.title = 'Tap/Click to Quick-Swap Weapon (1/2/3 or Q for Ring Menu)';
+      dom.hudWeaponBadge.addEventListener('click', (e) => {
+        e.currentTarget?.blur?.();
+        game.audio?.unlock?.();
+        if (game.mode === 'playing' && !recentlyClosedRing()) {
+          this._quickCycleWeapon();
+        }
+      });
+    }
 
-    dom.hudSpellBadge?.addEventListener('click', (e) => {
-      e.currentTarget?.blur?.();
-      if (game.mode === 'playing' && !recentlyClosedRing()) {
-        if (game.ringMenu) game.ringMenu.category = 1;
-        this.openRingMenu();
-      }
-    });
+    if (dom.hudSpellBadge) {
+      dom.hudSpellBadge.title = 'Tap/Click to Quick-Swap Spirit Magic (L/X to Cast)';
+      dom.hudSpellBadge.addEventListener('click', (e) => {
+        e.currentTarget?.blur?.();
+        game.audio?.unlock?.();
+        if (game.mode === 'playing' && !recentlyClosedRing()) {
+          this._quickCycleSpell();
+        }
+      });
+    }
 
     dom.hudCandyBtn?.addEventListener('click', (e) => {
       e.currentTarget?.blur?.();
@@ -532,6 +538,7 @@ export class GameUI {
     // Canvas Pointer Click for Rotating Ring Menu
     dom.canvas?.addEventListener('pointerdown', (e) => {
       if (this.game.mode !== 'ring') return;
+      this.game.audio?.unlock?.();
       const rect = dom.canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const cx = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
@@ -1266,6 +1273,125 @@ export class GameUI {
     return true;
   }
 
+  _spawnHandSparkle(color = '#ffe787') {
+    const { game } = this;
+    const p = game.player;
+    if (!p || typeof game.spawnParticle !== 'function') return;
+    const dir = p.dir || 'down';
+    const hx = p.x + (dir === 'left' ? -7 : dir === 'right' ? 7 : 5);
+    const hy = p.y + (dir === 'up' ? -4 : 1);
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const spd = 28 + Math.random() * 34;
+      const life = 0.22 + Math.random() * 0.16;
+      game.spawnParticle({
+        x: hx,
+        y: hy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life,
+        maxLife: life,
+        color: i % 2 === 0 ? color : '#fff6cc',
+        size: 1.8 + Math.random() * 1.4,
+        glow: true,
+      });
+    }
+  }
+
+  _equipWeaponItem(item) {
+    const { game } = this;
+    const player = game.player;
+    if (!player || !item) return;
+
+    const prevToast = game.toasts?.[game.toasts.length - 1];
+    const prevParticle = game.particles?.[game.particles.length - 1];
+    const sparkleColor =
+      item.id === 'boomerang'
+        ? '#6ef7a7'
+        : item.id === 'egg_launcher'
+          ? '#ffd859'
+          : '#7ef6ff';
+
+    let usedGameHelper = false;
+    if (typeof game.equipWeapon === 'function') {
+      game.equipWeapon(item.id);
+      player.weapon = item.id;
+      usedGameHelper = true;
+    } else {
+      player.weapon = item.id;
+      game.spawnFloatText?.(player.x, player.y - 16, item.name, '#ffe787', 0.85);
+    }
+
+    // Guarantee unmistakable hand sparkle burst & chime feedback
+    if (game.particles?.[game.particles.length - 1] === prevParticle) {
+      game.audio?.playSfx?.('puzzleChime');
+      this._spawnHandSparkle(sparkleColor);
+    } else if (!usedGameHelper) {
+      game.audio?.playSfx?.('puzzleChime');
+    }
+
+    if (game.toasts?.[game.toasts.length - 1] === prevToast) {
+      game.addToast?.(`Equipped ${item.name}`, '#ffe787');
+    }
+    this._syncPlayerHud();
+  }
+
+  _quickCycleWeapon() {
+    const { game } = this;
+    const player = game.player;
+    if (!player) return;
+
+    const weapons = RING_CATEGORIES[0]?.items || [];
+    const unlocked = weapons.filter((item) => Boolean(player.unlockedWeapons?.[item.id]));
+    if (unlocked.length === 0) return;
+
+    if (unlocked.length === 1) {
+      this._equipWeaponItem(unlocked[0]);
+      return;
+    }
+
+    const curIdx = unlocked.findIndex((item) => item.id === player.weapon);
+    const nextItem = unlocked[(curIdx + 1) % unlocked.length];
+    this._equipWeaponItem(nextItem);
+  }
+
+  _quickCycleSpell() {
+    const { game } = this;
+    const player = game.player;
+    if (!player) return;
+
+    const spells = RING_CATEGORIES[1]?.items || [];
+    const unlocked = spells.filter((item) => Boolean(player.unlockedSpirits?.[item.spirit]));
+    if (unlocked.length === 0) {
+      game.audio?.playSfx?.('armorClank');
+      game.addToast?.('No Spirit Magic unlocked yet!', '#8be0ff');
+      return;
+    }
+
+    if (unlocked.length === 1) {
+      const only = unlocked[0];
+      player.spell = only.id;
+      game.audio?.playSfx?.('puzzleChime');
+      this._spawnHandSparkle(
+        only.id === 'fireball' ? '#ff9457' : only.id === 'frost_nova' ? '#70f7ff' : '#8ff7ad'
+      );
+      game.addToast?.(`Spirit Magic: ${only.name}`, '#7ce2ff');
+      this._syncPlayerHud();
+      return;
+    }
+
+    const curIdx = unlocked.findIndex((item) => item.id === player.spell);
+    const nextItem = unlocked[(curIdx + 1) % unlocked.length];
+    player.spell = nextItem.id;
+    game.audio?.playSfx?.('puzzleChime');
+    this._spawnHandSparkle(
+      nextItem.id === 'fireball' ? '#ff9457' : nextItem.id === 'frost_nova' ? '#70f7ff' : '#8ff7ad'
+    );
+    game.spawnFloatText?.(player.x, player.y - 16, nextItem.name, '#7ce2ff', 0.85);
+    game.addToast?.(`Spirit Magic: ${nextItem.name}`, '#7ce2ff');
+    this._syncPlayerHud();
+  }
+
   _confirmRingSelection() {
     const { game } = this;
     const player = game.player;
@@ -1285,10 +1411,8 @@ export class GameUI {
         game.addToast?.(item.lockedHint || 'Weapon locked!', '#ff9b85');
         return;
       }
-      player.weapon = item.id;
       this.closeRingMenu(true);
-      game.audio?.playSfx?.('puzzleChime');
-      game.addToast?.(`Equipped ${item.name}`, '#ffe787');
+      this._equipWeaponItem(item);
     } else if (catIdx === 1) {
       if (!this._isRingItemUnlocked(1, item)) {
         game.audio?.playSfx?.('armorClank');
@@ -1297,11 +1421,15 @@ export class GameUI {
       }
       const alreadyActive = player.spell === item.id;
       player.spell = item.id;
+      this._syncPlayerHud();
       this.closeRingMenu(true);
       if (alreadyActive && (player.mp || 0) >= (item.mpCost || 0)) {
         castActiveSpell(game);
       } else {
         game.audio?.playSfx?.('puzzleChime');
+        this._spawnHandSparkle(
+          item.id === 'fireball' ? '#ff9457' : item.id === 'frost_nova' ? '#70f7ff' : '#8ff7ad'
+        );
         game.addToast?.(`Spirit Magic: ${item.name}`, '#7ce2ff');
       }
     } else if (catIdx === 2) {
@@ -1365,13 +1493,11 @@ export class GameUI {
       }
     }
 
-    // Check icon medallion clicks
+    // Check icon medallion clicks (1-tap smoothly selects AND immediately equips/uses!)
     for (const target of this._ringHitTargets) {
       const dist = Math.hypot(cx - target.x, cy - target.y);
-      if (dist <= target.r + 4) {
-        if (rm.index === target.index) {
-          this._confirmRingSelection();
-        } else {
+      if (dist <= target.r + 6) {
+        if (rm.index !== target.index) {
           const cat = RING_CATEGORIES[rm.category];
           const len = cat.items.length;
           const step = (Math.PI * 2) / len;
@@ -1380,8 +1506,8 @@ export class GameUI {
           if (delta < -len / 2) delta += len;
           rm.index = target.index;
           rm.targetAngle -= delta * step;
-          this.game.audio?.playSfx?.('ringMove');
         }
+        this._confirmRingSelection();
         return true;
       }
     }
@@ -2141,7 +2267,7 @@ export class GameUI {
     const rawX = player.x - camX;
     const rawY = player.y - camY - 4;
     const cx = clamp(rawX, 94, CANVAS_W - 94);
-    const cy = clamp(rawY, 72, CANVAS_H - 76);
+    const cy = clamp(rawY, 85, CANVAS_H - 76);
 
     const scale = clamp(this._ringScale || 1, 0.1, 1);
     const radius = 41 * scale;
@@ -2266,9 +2392,9 @@ export class GameUI {
       drawSparkle(sx, sy, twinkle, s % 3 !== 1);
     }
 
-    // Category Tabs above the ring
+    // Category Tabs above the ring (clear of the bouncing selection pointer)
     this._ringCatHitTargets = [];
-    const tabY = cy - outerRadius - 22;
+    const tabY = cy - outerRadius - 33;
     const tabWidths = [56, 72, 44];
     const totalTabW = tabWidths.reduce((a, b) => a + b, 0) + 8;
     let tabX = clamp(cx - totalTabW / 2, 10, CANVAS_W - totalTabW - 10);
@@ -2426,14 +2552,14 @@ export class GameUI {
         ctx.fillText(`x${qty}`, ix + 8.5, iy + 8);
       }
 
-      // Bouncing golden SNES cursor pointer above selected icon
+      // Bouncing golden SNES cursor pointer above selected icon (clear of category strip)
       if (isSelected) {
-        const bob = Math.sin(t * 9) * 2;
-        const py = iy - medR - 6 + bob;
+        const bob = Math.sin(t * 9) * 1.4;
+        const py = iy - medR - 5.5 + bob;
         ctx.beginPath();
-        ctx.moveTo(ix, py + 4.5);
-        ctx.lineTo(ix - 4.5, py - 1);
-        ctx.lineTo(ix + 4.5, py - 1);
+        ctx.moveTo(ix, py + 3.5);
+        ctx.lineTo(ix - 4, py - 1);
+        ctx.lineTo(ix + 4, py - 1);
         ctx.closePath();
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#070b1a';
@@ -2512,7 +2638,7 @@ export class GameUI {
 
       ctx.fillStyle = '#9fc2f5';
       ctx.font = '6.5px monospace';
-      ctx.fillText('←→ Rotate · ↑↓ Switch Ring · Space/Enter/Click Select · Q/Esc Close', bx + 10, by + 31);
+      ctx.fillText('Tap/Click Icon to Equip · ←→ Rotate · ↑↓ Ring · Q/Esc Close', bx + 10, by + 31);
     }
 
     ctx.restore();

@@ -238,6 +238,7 @@ export function createPlayer(x = 0, y = 0) {
     springCooldown: 0,
     toastCooldown: 0,
     mpRegenTimer: 0,
+    _stepDustTimer: 0.12,
   };
 }
 
@@ -290,6 +291,7 @@ export function createEnemy(kind, x, y) {
     knockVy: 0,
     facing: 1,
     hopPhase: 0,
+    _stepDustTimer: 0.15 + Math.random() * 0.35,
   };
 }
 
@@ -1473,6 +1475,33 @@ export function useItem(game, itemId) {
 }
 
 // ============================================================================
+// Grounded Footstep Dust Helper (Subtle Theme & Tile-Matched Dust/Grass Puffs)
+// ============================================================================
+function getFootstepDustColor(map, px, py) {
+  const theme = map?.theme || 'overworld';
+  if (theme === 'overworld') {
+    const tile = getTileAt(map, px, py);
+    if (tile === T.PATH || tile === T.SAND || tile === T.BRIDGE) {
+      return Math.random() < 0.5 ? 'rgba(218, 194, 148, 0.52)' : 'rgba(202, 176, 130, 0.46)';
+    }
+    return Math.random() < 0.55 ? 'rgba(136, 204, 124, 0.48)' : 'rgba(196, 184, 132, 0.46)';
+  }
+  if (theme === 'earth') {
+    return Math.random() < 0.5 ? 'rgba(194, 172, 132, 0.48)' : 'rgba(142, 178, 118, 0.44)';
+  }
+  if (theme === 'water') {
+    return Math.random() < 0.5 ? 'rgba(156, 214, 224, 0.46)' : 'rgba(186, 228, 236, 0.42)';
+  }
+  if (theme === 'fire') {
+    return Math.random() < 0.5 ? 'rgba(212, 146, 108, 0.48)' : 'rgba(184, 124, 96, 0.44)';
+  }
+  if (theme === 'sanctum') {
+    return Math.random() < 0.5 ? 'rgba(202, 188, 240, 0.44)' : 'rgba(174, 210, 242, 0.42)';
+  }
+  return Math.random() < 0.5 ? 'rgba(212, 188, 148, 0.48)' : 'rgba(192, 168, 128, 0.44)';
+}
+
+// ============================================================================
 // Update Player
 // ============================================================================
 export function updatePlayer(game, input, dt) {
@@ -1674,12 +1703,39 @@ export function updatePlayer(game, input, dt) {
         if (Math.abs(mx) > Math.abs(my)) player.dir = mx > 0 ? 'right' : 'left';
         else player.dir = my > 0 ? 'down' : 'up';
       }
+      const prevX = player.x;
+      const prevY = player.y;
       moveWithSlide(game.map, player, player.vx * dt, player.vy * dt, 4.5, 4.5, false);
       player.animTimer += dt * (player.charging ? 5 : 9);
       tryPushBoulder(game, player, mx, my, dt);
+
+      // Subtle grounded footstep dust/grass puffs at the hero's boots
+      if (Math.hypot(player.x - prevX, player.y - prevY) > 0.05) {
+        player._stepDustTimer = (player._stepDustTimer ?? 0.12) - dt;
+        if (player._stepDustTimer <= 0) {
+          player._stepDustTimer = player.charging ? 0.34 : 0.24;
+          const puffCount = Math.random() < 0.55 ? 2 : 1;
+          const dustColor = getFootstepDustColor(game.map, player.x, player.y + 7);
+          for (let k = 0; k < puffCount; k++) {
+            game.spawnParticle({
+              x: player.x + (Math.random() - 0.5) * 5,
+              y: player.y + 7 + (Math.random() - 0.5) * 1.4,
+              vx: -mx * (8 + Math.random() * 8) + (Math.random() - 0.5) * 10,
+              vy: -my * (6 + Math.random() * 6) - (3 + Math.random() * 5),
+              life: 0.22,
+              maxLife: 0.22,
+              color: dustColor,
+              size: 1.5 + Math.random() * 0.5,
+              gravity: 14,
+              glow: false,
+            });
+          }
+        }
+      }
     } else {
       player.pushTimer = 0;
       player.pushPropId = null;
+      player._stepDustTimer = Math.min(player._stepDustTimer ?? 0.12, 0.10);
     }
   }
 
@@ -2046,7 +2102,40 @@ export function updateEnemies(game, dt) {
 
     e.vx = mvx;
     e.vy = mvy;
+    const prevX = e.x;
+    const prevY = e.y;
     moveWithSlide(map, e, mvx * dt, mvy * dt, e.r * 0.75, e.r * 0.75, e.flying);
+
+    // Subtle grounded footstep dust specks for moving heavy/hopping ground enemies
+    if (
+      dist < 280 &&
+      (e.kind === 'golem' || e.kind === 'rabite' || e.kind === 'goblin' || e.kind === 'coral_crab')
+    ) {
+      const moved = Math.hypot(e.x - prevX, e.y - prevY);
+      if (moved > 0.05) {
+        e._stepDustTimer = (e._stepDustTimer ?? 0.3) - dt;
+        if (e._stepDustTimer <= 0) {
+          e._stepDustTimer = 0.42 + Math.random() * 0.08;
+          const footY = e.y + (e.kind === 'golem' ? 7 : 6);
+          const dustColor = getFootstepDustColor(map, e.x, footY);
+          const specks = e.kind === 'golem' ? 2 : 1;
+          for (let k = 0; k < specks; k++) {
+            game.spawnParticle({
+              x: e.x + (Math.random() - 0.5) * (e.kind === 'golem' ? 7 : 5),
+              y: footY + (Math.random() - 0.5) * 1.4,
+              vx: -mvx * 0.08 + (Math.random() - 0.5) * 10,
+              vy: -(3 + Math.random() * 4.5),
+              life: 0.22,
+              maxLife: 0.22,
+              color: dustColor,
+              size: e.kind === 'golem' ? 1.8 + Math.random() * 0.4 : 1.5 + Math.random() * 0.4,
+              gravity: 14,
+              glow: false,
+            });
+          }
+        }
+      }
+    }
 
     // Contact damage to player
     if (player.invulnTimer <= 0 && player.rollTimer <= 0) {

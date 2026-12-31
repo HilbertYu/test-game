@@ -407,6 +407,69 @@ const game = {
     }
   },
 
+  equipWeapon(weaponId) {
+    const p = this.player;
+    if (!p) return false;
+    const meta = {
+      sword: { name: 'Mana Sword', color: '#ffe57f' },
+      boomerang: { name: 'Wind Boomerang', color: '#80ff9b' },
+      egg_launcher: { name: 'Egg Launcher', color: '#ffd54f' },
+    }[weaponId];
+    if (!meta) return false;
+
+    if (!p.unlockedWeapons || !p.unlockedWeapons[weaponId]) {
+      this.audio?.playSfx('armorClank');
+      if (weaponId === 'egg_launcher') {
+        this.addToast('Defeat Chicken King in Sunny Glade to unlock Egg Launcher!', '#ff944d');
+      } else {
+        this.addToast(`${meta.name} is locked!`, '#ff944d');
+      }
+      return false;
+    }
+
+    const changed = p.weapon !== weaponId;
+    p.weapon = weaponId;
+    if (changed && p.charging) {
+      p.charging = false;
+      p.charge = 0;
+      p.chargeHoldTime = 0;
+      p.chargeTierNotified = 0;
+    }
+
+    this.audio?.playSfx(changed ? 'puzzleChime' : 'ringMove');
+
+    // Compute hand origin matching the hero's facing direction
+    const handOffX = p.dir === 'left' ? -8 : p.dir === 'right' ? 8 : p.dir === 'up' ? 4 : 6;
+    const handOffY = p.dir === 'up' ? -7 : -3;
+    const hx = p.x + handOffX;
+    const hy = p.y + handOffY;
+
+    // Bright 8-particle golden/emerald sparkle burst around the hero's hand
+    const palette =
+      weaponId === 'boomerang'
+        ? ['#80ff9b', '#ffe57f', '#b8ffd0', '#ffe57f']
+        : ['#ffe57f', '#80ff9b', '#fff6b0', '#63c74d'];
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+      const spd = 44 + Math.random() * 28;
+      const life = 0.26 + Math.random() * 0.12;
+      this.spawnParticle({
+        x: hx + Math.cos(ang) * 2,
+        y: hy + Math.sin(ang) * 2,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life,
+        maxLife: life,
+        color: palette[i % palette.length],
+        size: i % 2 === 0 ? 2.8 : 2.2,
+        glow: true,
+      });
+    }
+
+    this.spawnFloatText(p.x, p.y - 16, meta.name, meta.color, 0.9);
+    return true;
+  },
+
   // ==========================================================================
   // Map Loading & Smooth Fade Transitions
   // ==========================================================================
@@ -951,7 +1014,7 @@ function initInput(canvas) {
 
   window.addEventListener('keydown', (e) => {
     unlockAudio();
-    if (PREVENT_SCROLL.has(e.code)) e.preventDefault();
+    if (PREVENT_SCROLL.has(e.code) || (e.code === 'Tab' && game.mode === 'playing')) e.preventDefault();
     if (!e.repeat) {
       keysJustPressed.add(e.code);
       handleDiscreteKey(e.code);
@@ -1054,7 +1117,7 @@ function handleDiscreteKey(code) {
     return;
   }
 
-  // Playing mode UI toggles
+  // Playing mode UI toggles & instant weapon hotkeys
   if (game.mode === 'playing') {
     if (code === 'KeyQ' || code === 'Escape') {
       if (game.ui?.questLogOpen) game.ui.closeQuestLog();
@@ -1063,15 +1126,18 @@ function handleDiscreteKey(code) {
       game.ui?.toggleSkillTree();
     } else if (code === 'KeyU') {
       game.ui?.toggleQuestLog?.();
+    } else if (code === 'Digit1') {
+      game.equipWeapon('sword');
+    } else if (code === 'Digit2') {
+      game.equipWeapon('boomerang');
+    } else if (code === 'Digit3') {
+      game.equipWeapon('egg_launcher');
     } else if (code === 'Tab' || code === 'KeyV') {
       // Quick weapon cycle convenience!
       const unlocked = ['sword', 'boomerang', 'egg_launcher'].filter((w) => game.player.unlockedWeapons[w]);
       if (unlocked.length > 1) {
         const idx = unlocked.indexOf(game.player.weapon);
-        game.player.weapon = unlocked[(idx + 1) % unlocked.length];
-        game.audio?.playSfx('ringMove');
-        const names = { sword: 'Mana Sword', boomerang: 'Wind Boomerang', egg_launcher: 'Egg Launcher' };
-        game.spawnFloatText(game.player.x, game.player.y - 16, names[game.player.weapon], '#ffe57f', 0.85);
+        game.equipWeapon(unlocked[(idx + 1) % unlocked.length]);
       }
     }
   }
@@ -1131,8 +1197,8 @@ function buildFrameInput() {
       keysJustPressed.has('KeyF') ||
       keysJustPressed.has('Enter') ||
       Boolean(touch.interactJustPressed),
-    healJustPressed: keysJustPressed.has('KeyH') || keysJustPressed.has('Digit1') || Boolean(touch.healJustPressed),
-    walnutJustPressed: keysJustPressed.has('Digit2'),
+    healJustPressed: keysJustPressed.has('KeyH') || Boolean(touch.healJustPressed),
+    walnutJustPressed: keysJustPressed.has('KeyG'),
   };
 
   // Clear one-shot input buffers

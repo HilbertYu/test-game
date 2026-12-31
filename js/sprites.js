@@ -3336,6 +3336,148 @@ function bakeFramedPortrait(img, crop, bgTop, bgBot, accentCol) {
   return c;
 }
 
+// Pre-baked crisp 16-bit pixel-art held weapons (Mana Sword, Wind Boomerang, Egg Launcher)
+function bakeHeldWeaponBank() {
+  const basePal = {
+    K: INK,
+    S: '#ffffff',
+    B: '#dce8f8',
+    M: '#9fb4d1',
+    D: '#647999',
+    G: '#ffd84d',
+    O: '#c9882c',
+    H: '#784426',
+    P: '#3898ff',
+    Q: '#9ef4ff',
+    E: '#78f569',
+    V: '#2eb85c',
+    F: '#1a753d',
+    L: '#d6ffb0',
+    W: '#b56c36',
+    U: '#7d411d',
+    T: '#db9151',
+    Y: '#fff4a8',
+    A: '#f2b830',
+    R: '#a86919',
+  };
+  const goldSwordPal = { ...basePal, S: '#ffffff', B: '#fff08a', M: '#f5b832', D: '#c9781a' };
+  const cyanSwordPal = { ...basePal, S: '#ffffff', B: '#b8ffff', M: '#5ce1e6', D: '#2498c8' };
+
+  const swordSideRows = [
+    '...........KKK.',
+    '..........KSSK.',
+    '.........KSBMK.',
+    '........KSBMK..',
+    '.......KSBMK...',
+    '......KSBMK....',
+    '.....KSBMK.....',
+    '..KKKSBMK......',
+    '.KGGGBMK.......',
+    '..KGGGGK.......',
+    '..KHHGGOK......',
+    '.KPHKGGOK......',
+    'KQPQKKK........',
+    '.KKK...........',
+  ];
+
+  const swordDownRows = [
+    '.........KKK.',
+    '........KQPQK',
+    '......KKKHPK.',
+    '.....KOGGHHK.',
+    '.....KGGGGK..',
+    '....KMBGGOK..',
+    '...KMBSKKK...',
+    '..KMBSK......',
+    '.KMBSK.......',
+    'KMBSK........',
+    'KSSK.........',
+    '.KK..........',
+  ];
+
+  const boomerangSideRows = [
+    '.....KKKK..',
+    '...KKGGOK..',
+    '..KLEEVFK..',
+    '.KLEVFFK...',
+    'KLEVFKK....',
+    'KGGOFK.....',
+    'KLEVFKK....',
+    '.KLEVFFK...',
+    '..KLEEVFK..',
+    '...KKGGOK..',
+    '.....KKKK..',
+  ];
+  const boomerangDownRows = boomerangSideRows.map(r => r.split('').reverse().join(''));
+
+  const eggSideRows = [
+    '........KKK....',
+    '.KKKKKKKKGKK...',
+    'KTTWWGWWKGYKK..',
+    'KWWWWGWWKGYAAK.',
+    'KWWWWOWWKOYAAK.',
+    'KUUWWOWWKOAAK..',
+    '.KKUUROKKGKKK..',
+    '..KHHK..KKK....',
+    '...KK..........',
+  ];
+
+  const eggDownRows = [
+    '..KKKKK..',
+    '.KTWWWUK.',
+    '.KGGGGOK.',
+    '.KTWWWUK.',
+    '.KGGGGOK.',
+    'KKRRRRRKK',
+    'KGGKKKGGK',
+    'KOKYAAKOK',
+    '.KKYAAKK.',
+    '..KAAAK..',
+    '...KKK...',
+  ];
+
+  const eggUpRows = [
+    '...KKK...',
+    '..KYYAK..',
+    '.KKYAAKK.',
+    'KOKYAAKOK',
+    'KGGKKKGGK',
+    'KKRRRRRKK',
+    '.KGGGGOK.',
+    '.KTWWWUK.',
+    '.KGGGGOK.',
+    '.KTWWWUK.',
+    '..KKKKK..',
+  ];
+
+  const bakeSwordSet = (pal) => {
+    const side = bakeGrid(swordSideRows, pal);
+    const down = bakeGrid(swordDownRows, pal);
+    return { side, down, up: side };
+  };
+
+  const bSide = bakeGrid(boomerangSideRows, basePal);
+  const bDown = bakeGrid(boomerangDownRows, basePal);
+
+  return {
+    sword: {
+      normal: bakeSwordSet(basePal),
+      gold: bakeSwordSet(goldSwordPal),
+      cyan: bakeSwordSet(cyanSwordPal),
+    },
+    boomerang: {
+      side: bSide,
+      down: bDown,
+      up: bSide,
+    },
+    egg_launcher: {
+      side: bakeGrid(eggSideRows, basePal),
+      down: bakeGrid(eggDownRows, basePal),
+      up: bakeGrid(eggUpRows, basePal),
+    },
+  };
+}
+
 // ============================================================================
 // MAIN EXPORT: createSpriteBank()
 // ============================================================================
@@ -3349,6 +3491,7 @@ export function createSpriteBank() {
   const props = bakePropBank();
   const pickups = bakePickupBank();
   const icons = bakeIconBank();
+  const heldWeapons = bakeHeldWeaponBank();
 
   // Pre-baked transparent overlays for seamless painterly textures
   const flowerOverlays = bakeFlowerOverlays();
@@ -3367,9 +3510,13 @@ export function createSpriteBank() {
     'cottage', 'tree', 'fountain', 'temple_gate', 'waterwheel', 'pillar',
     // Characters & NPCs
     'hero', 'npc_elder', 'npc_baker', 'npc_smith',
-    // Regular enemies
+    // Hero 4-frame directional walk animation strips (unarmed)
+    'anim_hero_down', 'anim_hero_up', 'anim_hero_right',
+    // Regular enemies (static fallback + 4-frame animation strips)
     'enemy_rabite', 'enemy_mushboom', 'enemy_goblin', 'enemy_golem',
     'enemy_aqua_slime', 'enemy_coral_crab', 'enemy_ember_imp', 'enemy_magma_bat',
+    'anim_enemy_rabite', 'anim_enemy_mushboom', 'anim_enemy_goblin', 'anim_enemy_golem',
+    'anim_enemy_aqua_slime', 'anim_enemy_coral_crab', 'anim_enemy_ember_imp', 'anim_enemy_magma_bat',
     // All 6 bosses
     'boss_chicken_king', 'boss_elder_treant', 'boss_iron_beetle',
     'boss_sea_serpent', 'boss_cerberus', 'boss_mana_beast',
@@ -3380,11 +3527,18 @@ export function createSpriteBank() {
 
   const WHITE_SILHOUETTE_KEYS = new Set([
     'hero', 'npc_elder', 'npc_baker', 'npc_smith',
+    'anim_hero_down', 'anim_hero_up', 'anim_hero_right',
     'enemy_rabite', 'enemy_mushboom', 'enemy_goblin', 'enemy_golem',
     'enemy_aqua_slime', 'enemy_coral_crab', 'enemy_ember_imp', 'enemy_magma_bat',
+    'anim_enemy_rabite', 'anim_enemy_mushboom', 'anim_enemy_goblin', 'anim_enemy_golem',
+    'anim_enemy_aqua_slime', 'anim_enemy_coral_crab', 'anim_enemy_ember_imp', 'anim_enemy_magma_bat',
     'boss_chicken_king', 'boss_elder_treant', 'boss_iron_beetle',
     'boss_sea_serpent', 'boss_cerberus', 'boss_mana_beast',
     'spirit_ember', 'spirit_aqua', 'spirit_terra',
+  ]);
+
+  const CYAN_SILHOUETTE_KEYS = new Set([
+    'hero', 'anim_hero_down', 'anim_hero_up', 'anim_hero_right',
   ]);
 
   const PORTRAIT_SPECS = {
@@ -3417,8 +3571,8 @@ export function createSpriteBank() {
             if (WHITE_SILHOUETTE_KEYS.has(key)) {
               whiteMap[key] = bakeTintedSilhouette(im, '#fff9f0');
             }
-            if (key === 'hero') {
-              cyanMap.hero = bakeTintedSilhouette(im, '#7cf4ff');
+            if (CYAN_SILHOUETTE_KEYS.has(key)) {
+              cyanMap[key] = bakeTintedSilhouette(im, '#7cf4ff');
             }
             if (key === 'tex_water' || key === 'tex_lava') {
               tiledMap[key] = bakeTiled256(im);
@@ -4189,6 +4343,119 @@ export function createSpriteBank() {
     ctx.fill();
   }
 
+  function drawHeldWeapon(ctx, x, y, dir, weapon, frameIdx, moving, charging, charge, time, blink, shakeX) {
+    const wKey = weapon === 'boomerang' || weapon === 'egg_launcher' ? weapon : 'sword';
+    const armBobY = moving ? (frameIdx === 0 ? -1 : frameIdx === 2 ? 1 : 0) : 0;
+    const armSwingX = moving ? (frameIdx === 0 ? 1 : frameIdx === 2 ? -1 : 0) : 0;
+
+    let sprite = null;
+    let isSwordGlowing = false;
+    let glowCyan = false;
+
+    if (wKey === 'sword') {
+      const ch = charge || 0;
+      let variant = 'normal';
+      if (ch >= 200) {
+        variant = 'cyan';
+        isSwordGlowing = true;
+        glowCyan = true;
+      } else if (ch >= 100) {
+        variant = 'gold';
+        isSwordGlowing = true;
+      } else if (charging) {
+        variant = (Math.floor(time * 10) % 2 === 0) ? 'gold' : 'cyan';
+        isSwordGlowing = true;
+        glowCyan = variant === 'cyan';
+      }
+      const set = heldWeapons.sword[variant] || heldWeapons.sword.normal;
+      sprite = dir === 'down' ? set.down : (dir === 'up' ? set.up : set.side);
+    } else if (wKey === 'boomerang') {
+      sprite = dir === 'down'
+        ? heldWeapons.boomerang.down
+        : (dir === 'up' ? heldWeapons.boomerang.up : heldWeapons.boomerang.side);
+    } else {
+      sprite = dir === 'down'
+        ? heldWeapons.egg_launcher.down
+        : (dir === 'up' ? heldWeapons.egg_launcher.up : heldWeapons.egg_launcher.side);
+    }
+    if (!sprite) return;
+
+    ctx.save();
+    if (blink) ctx.globalAlpha = 0.42;
+    ctx.translate(x + shakeX, y + 8);
+
+    let dx = 0;
+    let dy = 0;
+    let glintX = 0;
+    let glintY = 0;
+
+    if (dir === 'right' || dir === 'left') {
+      if (dir === 'left') ctx.scale(-1, 1);
+      const hx = 6 + armSwingX;
+      const hy = -9 + armBobY;
+      if (wKey === 'sword') {
+        dx = hx - 3;
+        dy = hy - 10;
+        glintX = dx + 11;
+        glintY = dy + 2;
+      } else if (wKey === 'boomerang') {
+        dx = hx - 2;
+        dy = hy - 5;
+      } else {
+        dx = hx - 3;
+        dy = hy - 6;
+      }
+    } else if (dir === 'down') {
+      const hx = -6;
+      const hy = -9 + armBobY;
+      if (wKey === 'sword') {
+        dx = hx - 9;
+        dy = hy - 3;
+        glintX = dx + 2;
+        glintY = dy + 10;
+      } else if (wKey === 'boomerang') {
+        dx = hx - 8;
+        dy = hy - 5;
+      } else {
+        dx = hx - 5;
+        dy = hy - 3;
+      }
+    } else {
+      // 'up' — drawn behind hero on hero's right shoulder/hand side
+      const hx = 6;
+      const hy = -10 + armBobY;
+      if (wKey === 'sword') {
+        dx = hx - 3;
+        dy = hy - 10;
+        glintX = dx + 11;
+        glintY = dy + 2;
+      } else if (wKey === 'boomerang') {
+        dx = hx - 2;
+        dy = hy - 5;
+      } else {
+        dx = hx - 3;
+        dy = hy - 7;
+      }
+    }
+
+    ctx.drawImage(sprite, dx, dy);
+
+    // Radiant charge gleam along held Mana Sword when charging
+    if (isSwordGlowing) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const pulse = 0.65 + Math.sin(time * 18) * 0.35;
+      ctx.globalAlpha = (blink ? 0.42 : 1) * 0.72 * pulse;
+      ctx.fillStyle = glowCyan ? '#8cf4ff' : '#ffd84d';
+      ctx.fillRect(glintX - 1, glintY - 1, 3, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(glintX, glintY, 1, 1);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   function drawHero(ctx, player, time = 0) {
     const x = Math.round(player.x);
     const y = Math.round(player.y);
@@ -4288,16 +4555,73 @@ export function createSpriteBank() {
       ctx.restore();
     }
 
+    const animKey = dir === 'up' ? 'anim_hero_up' : (dir === 'down' ? 'anim_hero_down' : 'anim_hero_right');
+    const animStrip = imgMap[animKey];
     const heroImg = imgMap.hero;
     const rolling = (player.rollTimer || 0) > 0;
+    const attacking = (player.attackTimer || 0) > 0;
     const flipX = dir === 'left' ? -1 : 1;
 
-    if (heroImg) {
+    if (animStrip) {
+      const fw = Math.round(animStrip.width / 4);
+      const fh = animStrip.height;
+      const hw = Math.floor(fw / 2);
+      const spr = isHurt && whiteMap[animKey] ? whiteMap[animKey] : animStrip;
+      const ghostSpr = cyanMap[animKey] || whiteMap[animKey] || animStrip;
+      const frameIdx = player.moving
+        ? (((Math.floor((player.animTimer || 0) * 1.15) % 4) + 4) % 4)
+        : 1;
+
+      if (rolling) {
+        const rdx = player.rollDx || 0;
+        const rdy = player.rollDy || 0;
+        ctx.save();
+        // Translucent cyan dodge-roll afterimages
+        for (let i = 3; i >= 1; i--) {
+          ctx.save();
+          ctx.globalAlpha = 0.12 * (4 - i);
+          ctx.translate(Math.round(x - rdx * i * 5.5), Math.round(y - rdy * i * 5.5 - 5));
+          ctx.scale(flipX, 1);
+          ctx.drawImage(ghostSpr, frameIdx * fw, 0, fw, fh, -hw, -Math.round(fh / 2), fw, fh);
+          ctx.restore();
+        }
+        // Spinning hero roll
+        ctx.globalAlpha = 1;
+        ctx.translate(x, y - 5);
+        ctx.rotate(time * 26 * (rdx < 0 ? -1 : 1));
+        ctx.scale(flipX, 1);
+        ctx.drawImage(spr, frameIdx * fw, 0, fw, fh, -hw, -Math.round(fh / 2), fw, fh);
+        ctx.strokeStyle = 'rgba(140, 244, 255, 0.78)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 1.45);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        const blink = (player.invulnTimer || 0) > 0 && !isHurt && (Math.floor(time * 20) % 2 === 0);
+        const shakeX = isHurt ? (Math.floor(time * 40) % 2 === 0 ? -1 : 1) : 0;
+
+        // Render held weapon behind hero when facing 'up'
+        if (!attacking && dir === 'up') {
+          drawHeldWeapon(ctx, x, y, dir, player.weapon, frameIdx, player.moving, player.charging, charge, time, blink, shakeX);
+        }
+
+        // Firmly grounded pure integer 1:1 4-direction walk cycle (zero bobbing off shadow)
+        ctx.save();
+        if (blink) ctx.globalAlpha = 0.42;
+        ctx.translate(x + shakeX, y + 8);
+        ctx.scale(flipX, 1);
+        ctx.drawImage(spr, frameIdx * fw, 0, fw, fh, -hw, -fh, fw, fh);
+        ctx.restore();
+
+        // Render held weapon in front/side when facing 'down', 'right', or 'left'
+        if (!attacking && dir !== 'up') {
+          drawHeldWeapon(ctx, x, y, dir, player.weapon, frameIdx, player.moving, player.charging, charge, time, blink, shakeX);
+        }
+      }
+    } else if (heroImg) {
       const spr = isHurt && whiteMap.hero ? whiteMap.hero : heroImg;
       const ghostSpr = cyanMap.hero || whiteMap.hero || heroImg;
-      // player.animTimer already advances at ~9 rad/s while walking -> natural ~1.4 strides/sec (zero jitter!)
-      const walkPhase = player.animTimer || 0;
-      const bounce = player.moving ? -Math.round(Math.abs(Math.sin(walkPhase)) * 1.6) : 0;
       const hw = Math.round(heroImg.width / 2);
       const hh = heroImg.height;
 
@@ -4331,13 +4655,13 @@ export function createSpriteBank() {
         const shakeX = isHurt ? (Math.floor(time * 40) % 2 === 0 ? -1 : 1) : 0;
         ctx.save();
         if (blink) ctx.globalAlpha = 0.42;
-        ctx.translate(x + shakeX, Math.round(y + 8 + bounce));
+        ctx.translate(x + shakeX, y + 8);
         ctx.scale(flipX, 1);
         ctx.drawImage(spr, -hw, -hh);
         ctx.restore();
       }
     } else {
-      // Procedural 16x16 fallback before hero.png finishes loading
+      // Procedural 16x16 fallback before hero PNGs finish loading
       let frameIdx = 0;
       if (player.moving) {
         const step = Math.floor((player.animTimer || time) * 9) % 4;
@@ -4375,7 +4699,7 @@ export function createSpriteBank() {
     }
 
     // Weapon Attack Visuals (Luminous Multi-Layer Secret of Mana Crescent Sword-Slash Ribbon / Boomerang / Egg Launcher)
-    if ((player.attackTimer || 0) > 0) {
+    if (attacking) {
       const dur = Math.max(0.05, player.attackDuration || 0.22);
       const p = Math.max(0, Math.min(1, 1 - player.attackTimer / dur));
       const baseAng = typeof player.attackAngle === 'number' ? player.attackAngle : dirToAngle(dir);
@@ -4461,10 +4785,15 @@ export function createSpriteBank() {
           ctx.fill();
         }
       } else if (player.weapon === 'boomerang') {
-        ctx.strokeStyle = 'rgba(130, 248, 126, 0.78)';
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = 'rgba(130, 248, 126, 0.82)';
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.arc(x, pivotY, 12, baseAng - 0.9 + p * 1.6, baseAng + 0.5 + p * 1.6);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(214, 255, 176, 0.92)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(x, pivotY, 13.5, baseAng - 0.5 + p * 1.6, baseAng + 0.5 + p * 1.6);
         ctx.stroke();
       }
       ctx.restore();
@@ -4643,6 +4972,8 @@ export function createSpriteBank() {
     const x = Math.round(enemy.x);
     const y = Math.round(enemy.y);
     const kind = enemy.kind || 'rabite';
+    const animKey = 'anim_enemy_' + kind;
+    const animImg = imgMap[animKey];
     const pngKey = 'enemy_' + kind;
     const pngImg = imgMap[pngKey];
 
@@ -4653,6 +4984,58 @@ export function createSpriteBank() {
     const isHopper = kind === 'rabite' || kind === 'aqua_slime' || kind === 'mushboom' || kind === 'mini_chick';
     const isMoving = Math.hypot(enemy.vx || 0, enemy.vy || 0) > 4;
     const flipX = enemy.facing === -1;
+
+    if (animImg) {
+      const spr = isHurt && whiteMap[animKey] ? whiteMap[animKey] : animImg;
+      const fw = Math.round(spr.width / 4);
+      const fh = spr.height;
+      let frameIdx = 1;
+      let hop = 0;
+
+      if (kind === 'rabite') {
+        if (isMoving) {
+          frameIdx = ((Math.floor(phase * 1.35) % 4) + 4) % 4;
+          hop = frameIdx === 1 ? -3 : (frameIdx === 2 ? -2 : 0);
+        } else {
+          frameIdx = 3;
+          hop = 0;
+        }
+      } else if (kind === 'aqua_slime') {
+        frameIdx = ((Math.floor(phase * (isMoving ? 1.3 : 0.6)) % 4) + 4) % 4;
+        hop = 0;
+      } else if (kind === 'ember_imp' || kind === 'magma_bat') {
+        frameIdx = ((Math.floor(phase * 1.6) % 4) + 4) % 4;
+        hop = -4 + Math.round(Math.sin(phase * 0.85) * 2.2);
+      } else {
+        // mushboom, goblin, golem, coral_crab: grounded 4-frame walk cycle when moving, neutral frame 1 when stationary
+        frameIdx = isMoving ? (((Math.floor(phase * 1.3) % 4) + 4) % 4) : 1;
+        hop = 0;
+      }
+
+      // Ground shadow scaled to single-frame width
+      drawShadow(ctx, x, y + 6, Math.max(6, fw * 0.35), 2.8, isFlying ? 0.24 : 0.35);
+
+      ctx.save();
+      ctx.translate(x + (isHurt ? (Math.floor(time * 40) % 2 ? -1 : 1) : 0), Math.round(y + 6 + hop));
+      ctx.scale(flipX ? -1 : 1, 1);
+      ctx.drawImage(spr, frameIdx * fw, 0, fw, fh, -Math.floor(fw / 2), -fh, fw, fh);
+      ctx.restore();
+
+      // Mini HP bar cleanly above enemy head when damaged
+      if (enemy.maxHp > 0 && enemy.hp > 0 && enemy.hp < enemy.maxHp) {
+        const bw = Math.max(16, Math.min(24, Math.round(fw * 0.72)));
+        const bx = Math.round(x - bw / 2);
+        const by = Math.round(y + 4 + (isFlying ? hop : 0) - fh - 5);
+        const frac = Math.max(0, Math.min(1, enemy.hp / enemy.maxHp));
+        ctx.fillStyle = INK;
+        ctx.fillRect(bx - 1, by - 1, bw + 2, 4);
+        ctx.fillStyle = '#4a1c24';
+        ctx.fillRect(bx, by, bw, 2);
+        ctx.fillStyle = frac > 0.5 ? '#63c74d' : (frac > 0.25 ? '#ffd84d' : '#e83838');
+        ctx.fillRect(bx, by, Math.max(1, Math.round(bw * frac)), 2);
+      }
+      return;
+    }
 
     if (pngImg) {
       const spr = isHurt && whiteMap[pngKey] ? whiteMap[pngKey] : pngImg;
